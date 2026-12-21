@@ -1,0 +1,2261 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0103">
+<title>I Love You Nilima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #ffd9df; --muted: rgba(255, 210, 218, .62); --btn: rgba(40, 4, 10, .62); --btn-line: rgba(255, 120, 140, .28); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #050102; }
+  body {
+    min-width: 100vw; min-height: 100vh; min-height: 100dvh;
+    background: #050102;
+    font-family: Georgia, "Times New Roman", serif; color: var(--ink);
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block;
+           touch-action: none; cursor: grab; opacity: 0; transition: opacity .9s ease; }
+  canvas.ready { opacity: 1; }
+  canvas.dragging { cursor: grabbing; }
+  .title { transition: opacity .5s; position: fixed; top: max(22px, calc(env(safe-area-inset-top) + 12px)); left: 0; right: 0;
+           display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 4; padding: 4px 16px 0; }
+  .title-line { position: relative; display: inline-flex; align-items: baseline; justify-content: center; flex-wrap: wrap;
+                gap: 0 .28em; line-height: 1.15; animation: titleFloat 5.6s ease-in-out 3.2s infinite; }
+  .title .w { display: inline-block; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 500;
+              font-size: clamp(22px, 3.6vw, 34px); letter-spacing: .04em; color: #ffe2ea;
+              text-shadow: 0 0 16px rgba(255, 92, 138, .42), 0 2px 8px rgba(0, 0, 0, .75);
+              opacity: 0; transform: translateY(10px) scale(.96); filter: blur(6px); }
+  .title .name-wrap { position: relative; display: inline-block; padding: 0 .14em; margin-left: .04em;
+                      filter: drop-shadow(0 0 16px rgba(255, 78, 128, .48)) drop-shadow(0 2px 8px rgba(0, 0, 0, .75)); }
+  .title .name { display: inline-block; font-family: "Great Vibes", "Brush Script MT", "Segoe Script", Georgia, cursive;
+                 font-weight: 400; font-size: clamp(40px, 7.2vw, 64px); line-height: 1.32; letter-spacing: .02em;
+                 padding: .16em .18em .10em .10em;
+                 background: linear-gradient(110deg, #ffccd9 0%, #fff6f8 22%, #ff7fa3 44%, #ffe7c2 62%, #ffccd9 82%, #fff6f8 100%);
+                 background-size: 240% 100%; -webkit-background-clip: text; background-clip: text;
+                 -webkit-text-fill-color: transparent; color: #ffd9df;
+                 opacity: 0; clip-path: inset(-35% 100% -35% -15%); transform: translateY(6px); }
+  .title .spark { position: absolute; color: #ffe6cc; font-size: clamp(9px, 1.3vw, 12px); line-height: 1; opacity: 0;
+                  text-shadow: 0 0 10px rgba(255, 195, 150, .9), 0 0 18px rgba(255, 80, 130, .7); }
+  .title .s1 { top: .36em; left: -.08em; }
+  .title .s2 { top: .22em; right: -.04em; font-size: clamp(11px, 1.6vw, 15px); }
+  .title .s3 { bottom: .38em; right: -.38em; font-size: clamp(8px, 1.1vw, 10px); }
+  .title .flourish { width: clamp(150px, 34vw, 240px); height: 14px; margin-top: -10px; overflow: visible;
+                     filter: drop-shadow(0 0 8px rgba(255, 110, 150, .45)); }
+  .title .flourish path { fill: none; stroke: url(#flourishGrad); stroke-width: 1.3; stroke-linecap: round;
+                          stroke-dasharray: 120; stroke-dashoffset: 120; opacity: 0; }
+  .title .flourish .gem { fill: #ffe6cf; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0) rotate(45deg); }
+
+  /* Staggered entrance synced with the rose bloom */
+  .title.reveal .w1 { animation: wordIn 1.05s cubic-bezier(.22, 1, .36, 1) .95s forwards; }
+  .title.reveal .w2 { animation: wordIn 1.05s cubic-bezier(.22, 1, .36, 1) 1.18s forwards; }
+  .title.reveal .w3 { animation: wordIn 1.05s cubic-bezier(.22, 1, .36, 1) 1.40s forwards; }
+  .title.reveal .name { animation: inkWrite 1.45s cubic-bezier(.25, .85, .3, 1) 1.68s forwards,
+                                   shimmerFlow 5.4s ease-in-out 3.2s infinite; }
+  .title.reveal .flourish path { animation: drawFlourish 1.15s cubic-bezier(.22, 1, .36, 1) 2.65s forwards; }
+  .title.reveal .flourish .gem { animation: gemPop .75s cubic-bezier(.22, 1.4, .36, 1) 2.55s forwards; }
+  .title.reveal .s1 { animation: sparkTwinkle 3.2s ease-in-out 2.5s infinite; }
+  .title.reveal .s2 { animation: sparkTwinkle 2.8s ease-in-out 2.9s infinite; }
+  .title.reveal .s3 { animation: sparkTwinkle 3.6s ease-in-out 3.3s infinite; }
+
+  @keyframes wordIn {
+    0%   { opacity: 0; transform: translateY(10px) scale(.95); filter: blur(6px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  @keyframes inkWrite {
+    0%   { opacity: 0; clip-path: inset(-35% 100% -35% -15%); transform: translateY(6px); }
+    15%  { opacity: 1; }
+    100% { opacity: 1; clip-path: inset(-35% -22% -35% -15%); transform: translateY(0); }
+  }
+  @keyframes shimmerFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+  @keyframes drawFlourish {
+    0%   { opacity: .15; stroke-dashoffset: 120; }
+    100% { opacity: .88; stroke-dashoffset: 0; }
+  }
+  @keyframes gemPop {
+    0%   { opacity: 0; transform: scale(0) rotate(0deg); }
+    100% { opacity: .95; transform: scale(1) rotate(45deg); }
+  }
+  @keyframes sparkTwinkle {
+    0%, 100% { opacity: 0; transform: scale(.5) rotate(0deg); }
+    45%      { opacity: .92; transform: scale(1.15) rotate(22deg); }
+    65%      { opacity: .35; transform: scale(.85) rotate(35deg); }
+  }
+  @keyframes titleFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-3px); }
+  }
+  .title.gone { opacity: 0; }
+  .controls { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+              display: flex; flex-direction: column; gap: 7px; z-index: 6; }
+  .icon-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--btn-line); background: var(--btn);
+              color: var(--ink); cursor: pointer; backdrop-filter: blur(8px);
+              display: grid; place-items: center; padding: 0;
+              transition: background .2s, border-color .2s, transform .14s, opacity .25s, box-shadow .25s; }
+  .icon-btn:hover:not(:disabled) { background: rgba(96, 12, 32, .82); border-color: rgba(255, 150, 174, .5); }
+  .icon-btn:active:not(:disabled) { transform: scale(.92); }
+  .icon-btn:focus-visible { outline: 2px solid #ff8da0; outline-offset: 2px; }
+  .icon-btn:disabled { opacity: .34; cursor: default; }
+  .icon-btn.active { background: rgba(92, 10, 30, .78); border-color: rgba(255, 148, 172, .52); box-shadow: 0 0 14px rgba(255, 58, 108, .22); }
+  .icon-btn.hidden-ctl { display: none; }
+  .icon-btn.blooming svg { animation: bloomPulse 1.6s ease-in-out infinite; }
+  @keyframes bloomPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  .icon-btn svg { width: 17px; height: 17px; display: block; transition: transform .2s; }
+  .letter-corner { position: fixed; top: max(16px, calc(env(safe-area-inset-top) + 8px)); right: max(16px, env(safe-area-inset-right));
+                   width: 42px; height: 42px; z-index: 7; background: rgba(68, 8, 22, .72); border-color: rgba(255, 148, 174, .45);
+                   box-shadow: 0 0 18px rgba(255, 52, 106, .24); }
+  .letter-corner svg { width: 19px; height: 19px; }
+  @media (hover: hover) {
+    .icon-btn[data-tip]::before {
+      content: attr(data-tip); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(4px);
+      white-space: nowrap; padding: 5px 11px; border-radius: 999px; pointer-events: none;
+      background: rgba(34, 4, 10, .9); border: 1px solid var(--btn-line); color: var(--ink);
+      font: 12px/1.25 system-ui, "Segoe UI", "Nirmala UI", sans-serif; opacity: 0; transition: opacity .18s, transform .18s;
+      backdrop-filter: blur(6px);
+    }
+    .icon-btn[data-tip]:hover:not(:disabled)::before,
+    .icon-btn[data-tip]:focus-visible::before { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
+             font: italic 16px Georgia, serif; color: var(--muted); transition: opacity .5s; }
+  .loading.gone { opacity: 0; }
+  .gate { position: fixed; inset: 0; z-index: 20; border: 0; margin: 0; padding: 24px; width: 100%; height: 100%;
+          background: radial-gradient(circle at 50% 48%, rgba(72, 6, 22, .48) 0%, #050102 62%);
+          color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+          transition: opacity .55s ease, transform .55s ease; }
+  .gate.gone { opacity: 0; pointer-events: none; transform: scale(1.04); }
+  .gate:focus-visible { outline: none; }
+  .gate:focus-visible .gate-seal { outline: 2px solid #ff8da0; outline-offset: 6px; }
+  .gate-seal { position: relative; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center;
+               background: radial-gradient(circle at 38% 34%, rgba(168, 18, 52, .68), rgba(54, 4, 16, .88));
+               border: 1px solid rgba(255, 152, 176, .48);
+               box-shadow: 0 0 34px rgba(255, 42, 96, .34), inset 0 0 18px rgba(255, 160, 184, .18);
+               transition: transform .25s ease, box-shadow .25s ease; }
+  .gate:hover .gate-seal { transform: scale(1.07); box-shadow: 0 0 46px rgba(255, 56, 108, .5), inset 0 0 22px rgba(255, 180, 200, .28); }
+  .gate:active .gate-seal { transform: scale(.96); }
+  .gate-seal::before { content: ""; position: absolute; inset: -10px; border-radius: 50%;
+                       border: 1px solid rgba(255, 146, 172, .34); animation: sealRing 2.6s ease-out infinite; }
+  .gate-seal svg { width: 34px; height: 34px; color: #ffe5ec; filter: drop-shadow(0 0 10px rgba(255, 120, 155, .55)); }
+  .gate-title { font-family: "Great Vibes", "Brush Script MT", Georgia, cursive; font-size: clamp(34px, 6.5vw, 52px);
+                line-height: 1.25; font-weight: 400; letter-spacing: .02em;
+                background: linear-gradient(110deg, #ffccd9 0%, #fff6f8 35%, #ff88a8 65%, #ffe6c4 100%);
+                -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 0 16px rgba(255, 76, 124, .42)); }
+  .gate-sub { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: clamp(14px, 2.2vw, 17px);
+              letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 214, 224, .68); }
+  @keyframes sealRing {
+    0%   { transform: scale(.94); opacity: .7; }
+    100% { transform: scale(1.38); opacity: 0; }
+  }
+  .touch-ripple { position: fixed; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; pointer-events: none; z-index: 5;
+                  border: 1.5px solid rgba(255, 175, 198, .85);
+                  box-shadow: 0 0 14px rgba(255, 78, 128, .6), inset 0 0 8px rgba(255, 190, 210, .35);
+                  transform: translate(-50%, -50%) scale(.4); animation: rippleOut .68s cubic-bezier(.16, .84, .32, 1) forwards; }
+  .touch-ripple.green { border-color: rgba(138, 232, 152, .82); box-shadow: 0 0 14px rgba(58, 196, 92, .55), inset 0 0 8px rgba(160, 240, 170, .3); }
+  @keyframes rippleOut {
+    0%   { opacity: .95; transform: translate(-50%, -50%) scale(.35); }
+    100% { opacity: 0;   transform: translate(-50%, -50%) scale(4.2); }
+  }
+  .whisper { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 7; max-width: min(280px, calc(100vw - 32px)); text-align: center;
+             padding: 6px 13px; border-radius: 999px; background: rgba(34, 4, 12, .72); border: 1px solid rgba(255, 168, 190, .28);
+             backdrop-filter: blur(6px); color: #ffe7ee; font: italic 13px/1.35 system-ui, "Segoe UI", "Nirmala UI", sans-serif;
+             text-shadow: 0 0 10px rgba(255, 92, 138, .45); box-shadow: 0 4px 18px rgba(0, 0, 0, .45);
+             transform: translate(-50%, -50%); animation: whisperFloat 2.45s cubic-bezier(.22, .85, .36, 1) forwards; }
+  @media (max-height: 520px) {
+    .controls { gap: 6px; }
+    .controls button { width: 36px; height: 36px; }
+    .controls button svg { width: 16px; height: 16px; }
+  }
+  @keyframes whisperFloat {
+    0%   { opacity: 0; transform: translate(-50%, -18%) scale(.9); }
+    16%  { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+    72%  { opacity: .96; transform: translate(-50%, -125%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -175%) scale(.96); }
+  }
+  .icon-btn.letter-btn::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%;
+                                background: #ff8ea8; box-shadow: 0 0 8px rgba(255, 110, 148, .9);
+                                animation: letterDot 2.2s ease-in-out infinite; }
+  .icon-btn.letter-btn.opened::after { display: none; }
+  @keyframes letterDot { 0%, 100% { transform: scale(.85); opacity: .7; } 50% { transform: scale(1.25); opacity: 1; } }
+
+  .letter-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px;
+                     background: rgba(6, 1, 3, .72); backdrop-filter: blur(8px);
+                     opacity: 0; pointer-events: none; transition: opacity .38s ease; }
+  .letter-backdrop.open { opacity: 1; pointer-events: auto; }
+  .letter-card { position: relative; width: min(92vw, 410px); max-height: 86dvh; overflow-y: auto;
+                 padding: 28px 24px 24px; border-radius: 22px; text-align: center;
+                 background: radial-gradient(circle at 50% 0%, rgba(112, 12, 36, .42), rgba(22, 3, 8, .94) 68%);
+                 border: 1px solid rgba(255, 154, 178, .34);
+                 box-shadow: 0 24px 70px rgba(0, 0, 0, .78), 0 0 40px rgba(255, 48, 102, .18), inset 0 1px 0 rgba(255, 200, 214, .22);
+                 transform: translateY(16px) scale(.95); transition: transform .42s cubic-bezier(.22, 1, .36, 1); }
+  .letter-backdrop.open .letter-card { transform: translateY(0) scale(1); }
+  .letter-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
+                  border: 1px solid rgba(255, 150, 176, .28); background: rgba(45, 5, 14, .65); color: var(--ink);
+                  cursor: pointer; display: grid; place-items: center; padding: 0; transition: background .2s, transform .15s; }
+  .letter-close:hover { background: rgba(110, 14, 38, .85); }
+  .letter-close:active { transform: scale(.92); }
+  .letter-close:focus-visible { outline: 2px solid #ff8da0; outline-offset: 2px; }
+  .letter-close svg { width: 16px; height: 16px; }
+  .letter-crest { font-size: 18px; color: #ff9cb4; letter-spacing: .3em; margin-bottom: 4px;
+                  text-shadow: 0 0 12px rgba(255, 96, 140, .6); }
+  .letter-heading { margin: 0 0 10px; padding: .12em .14em; font-family: "Great Vibes", "Cormorant Garamond", Georgia, cursive; font-weight: 400;
+                    font-size: clamp(32px, 6vw, 42px); line-height: 1.3;
+                    background: linear-gradient(110deg, #ffd1dd, #fff6f8 40%, #ff9ab5 75%, #ffe6c4);
+                    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+                    filter: drop-shadow(0 0 12px rgba(255, 84, 134, .35)); }
+  .letter-body { margin: 0; font: 14.5px/1.75 system-ui, "Segoe UI", "Nirmala UI", sans-serif; color: rgba(255, 228, 236, .9); }
+  .letter-body p { margin: 0 0 12px; }
+  .letter-sep { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 14px; color: rgba(255, 195, 170, .75); font-size: 11px; }
+  .letter-sep::before, .letter-sep::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, rgba(255, 165, 188, .4), transparent); }
+  .letter-dua { padding: 13px 15px; border-radius: 14px; background: rgba(255, 150, 178, .07); border: 1px solid rgba(255, 180, 198, .18); }
+  .letter-dua .ar { margin: 0 0 6px; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 14.5px; color: #ffe6cc; }
+  .letter-dua .bn { margin: 0; font: 13.5px/1.68 system-ui, "Segoe UI", "Nirmala UI", sans-serif; color: rgba(255, 224, 232, .88); }
+  .letter-timer { margin: 14px 0 0; padding: 14px 16px; border-radius: 16px;
+                  background: linear-gradient(135deg, rgba(168, 22, 62, .26), rgba(78, 8, 28, .36));
+                  border: 1px solid rgba(255, 174, 198, .38);
+                  box-shadow: 0 0 26px rgba(255, 64, 118, .18), inset 0 1px 0 rgba(255, 228, 236, .24); }
+  .letter-timer-label { margin: 0 0 6px; font: 11.5px/1.3 system-ui, "Segoe UI", "Nirmala UI", sans-serif;
+                        color: rgba(255, 218, 228, .74); letter-spacing: .04em; }
+  .timer-hero { margin: 0; font: 700 clamp(21px, 5.2vw, 26px)/1.25 system-ui, "Segoe UI", "Nirmala UI", sans-serif;
+                font-variant-numeric: tabular-nums;
+                background: linear-gradient(110deg, #ffe2c8 0%, #fff8fa 42%, #ff9eb8 78%, #ffe7c4 100%);
+                -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 0 14px rgba(255, 108, 148, .48)); }
+  .timer-hms { margin: 5px 0 0; font: 500 12.5px/1.3 system-ui, "Segoe UI", "Nirmala UI", sans-serif;
+               color: rgba(255, 228, 236, .82); font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+  .timer-next { display: inline-block; margin: 10px 0 0; padding: 4px 12px; border-radius: 999px;
+                background: rgba(255, 190, 208, .12); border: 1px solid rgba(255, 184, 204, .24);
+                font: 500 11.5px/1.35 system-ui, "Segoe UI", "Nirmala UI", sans-serif; color: #ffe5cc; }
+  .letter-sign { margin: 16px 0 0; font: italic 14px/1.4 system-ui, "Segoe UI", "Nirmala UI", sans-serif; color: #ffb8ca; letter-spacing: .03em; }
+  .since-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom));
+               pointer-events: none; z-index: 4; text-align: center; white-space: nowrap;
+               font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 600;
+               font-size: clamp(20px, 3.3vw, 27px); line-height: 1.25; letter-spacing: .1em;
+               padding: 2px 8px;
+               background: linear-gradient(110deg, #ffd2de 0%, #fff6f8 26%, #ff9ab6 52%, #ffe7c6 76%, #ffd2de 100%);
+               background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
+               -webkit-text-fill-color: transparent; color: #ffe0e9;
+               filter: drop-shadow(0 0 8px rgba(255, 84, 134, .28)) drop-shadow(0 1px 4px rgba(0, 0, 0, .82));
+               transition: opacity .7s ease, transform .7s ease; opacity: 0; }
+  .since-bar.shown { opacity: .58; animation: shimmerFlow 6.5s ease-in-out infinite; }
+  .since-bar.gone { opacity: 0 !important; transform: translateX(-50%) translateY(6px); }
+</style>
+</head>
+<body>
+<canvas id="rose" aria-label="A red rose drawn entirely from the words I love you in 100 languages"></canvas>
+<div class="loading" id="loading">ভালোবাসা ফুটছে…</div>
+<button class="gate gone" id="gate" type="button" aria-label="Tap to bloom the rose for Nilima with sound">
+  <span class="gate-seal" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 15c-3.2 0-5.5-2.3-5.5-5.3 0-2 1.2-3.7 2.8-4.5.6 1.2 1.5 2 2.7 2s2.1-.8 2.7-2c1.6.8 2.8 2.5 2.8 4.5 0 3-2.3 5.3-5.5 5.3z"></path>
+      <path d="M12 15v6"></path>
+      <path d="M12 18.5c-1.8 0-3-.9-3.5-2"></path>
+      <path d="M12 19c1.8 0 3-.9 3.5-2"></path>
+      <path d="M12 3.2v1.2"></path>
+    </svg>
+  </span>
+  <span class="gate-title">For Nilima</span>
+  <span class="gate-sub">Tap to bloom</span>
+</button>
+<div class="title" id="title" aria-label="I love you Nilima">
+  <div class="title-line">
+    <span class="w w1">I</span>
+    <span class="w w2">love</span>
+    <span class="w w3">you</span>
+    <span class="name-wrap">
+      <span class="name">Nilima</span>
+      <span class="spark s1" aria-hidden="true">✦</span>
+      <span class="spark s2" aria-hidden="true">✦</span>
+      <span class="spark s3" aria-hidden="true">✦</span>
+    </span>
+  </div>
+  <svg class="flourish" viewBox="0 0 240 14" aria-hidden="true">
+    <defs>
+      <linearGradient id="flourishGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ff8da8" stop-opacity="0"/>
+        <stop offset="35%" stop-color="#ffd5e0" stop-opacity=".85"/>
+        <stop offset="50%" stop-color="#ffe8cc" stop-opacity="1"/>
+        <stop offset="65%" stop-color="#ffd5e0" stop-opacity=".85"/>
+        <stop offset="100%" stop-color="#ff8da8" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M114 7 C92 7 78 2.5 52 5.5 C34 7.5 18 7 4 7"/>
+    <path d="M126 7 C148 7 162 2.5 188 5.5 C206 7.5 222 7 236 7"/>
+    <rect class="gem" x="117.5" y="4.5" width="5" height="5" rx=".8"/>
+  </svg>
+</div>
+<button id="letter" type="button" class="icon-btn letter-corner letter-btn" aria-label="Open secret love letter" data-tip="গোপন চিঠি (L)">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+    <path d="M3.5 6.5 12 13l8.5-6.5"></path>
+  </svg>
+</button>
+<div class="controls" role="toolbar" aria-label="Rose controls">
+  <button id="zin" type="button" class="icon-btn" aria-label="Zoom in" data-tip="জুম ইন (+)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <line x1="11" y1="8" x2="11" y2="14"></line>
+      <line x1="8" y1="11" x2="14" y2="11"></line>
+    </svg>
+  </button>
+  <button id="zout" type="button" class="icon-btn" aria-label="Zoom out" data-tip="জুম আউট (−)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <line x1="8" y1="11" x2="14" y2="11"></line>
+    </svg>
+  </button>
+  <button id="zreset" type="button" class="icon-btn hidden-ctl" aria-label="Fit rose to screen" data-tip="পুরো ফুল দেখুন (0)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9V5a1 1 0 0 1 1-1h4"></path>
+      <path d="M20 9V5a1 1 0 0 0-1-1h-4"></path>
+      <path d="M4 15v4a1 1 0 0 0 1 1h4"></path>
+      <path d="M20 15v4a1 1 0 0 1-1 1h-4"></path>
+      <circle cx="12" cy="12" r="2"></circle>
+    </svg>
+  </button>
+  <button id="bloom" type="button" class="icon-btn" aria-label="Replay bloom animation" data-tip="আবার ফোটান (R)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 15c-3.2 0-5.5-2.3-5.5-5.3 0-2 1.2-3.7 2.8-4.5.6 1.2 1.5 2 2.7 2s2.1-.8 2.7-2c1.6.8 2.8 2.5 2.8 4.5 0 3-2.3 5.3-5.5 5.3z"></path>
+      <path d="M12 15v6"></path>
+      <path d="M12 18.5c-1.8 0-3-.9-3.5-2"></path>
+      <path d="M12 19c1.8 0 3-.9 3.5-2"></path>
+      <path d="M12 3.2v1.2"></path>
+    </svg>
+  </button>
+  <button id="sound" type="button" class="icon-btn active" aria-label="Mute sound" aria-pressed="true" data-tip="সাউন্ড বন্ধ করুন (M)"></button>
+</div>
+<div class="since-bar" id="sinceBar" aria-live="off"></div>
+<div class="letter-backdrop" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle" aria-hidden="true">
+  <div class="letter-card">
+    <button class="letter-close" id="letterClose" type="button" aria-label="Close letter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="letter-crest" aria-hidden="true">✦ ✿ ✦</div>
+    <h2 class="letter-heading" id="letterTitle">Dear Nilima</h2>
+    <div class="letter-body">
+      <p>এই গোলাপের প্রতিটি পাপড়িতে ১০০ ভাষায় “ভালোবাসি” লেখা আছে—তবুও তোমার প্রতি আমার ভালোবাসা বোঝাতে পৃথিবীর সব ভাষাই কম পড়ে যায়।</p>
+      <p>আলহামদুলিল্লাহ, তুমি আমার জীবনের সবচেয়ে সুন্দর নেয়ামত, আমার প্রতিটি ক্লান্ত দিনের প্রশান্তি।</p>
+    </div>
+    <div class="letter-sep" aria-hidden="true">✦</div>
+    <div class="letter-dua">
+      <p class="ar">“Rabbana hablana min azwajina wa dhurriyyatina qurrata a’yun”</p>
+      <p class="bn">হে আল্লাহ, নিলিমাকে আমার দুনিয়া ও আখিরাতের চক্ষুশীতলতা বানিয়ে দিন, আমাদের ভালোবাসায় অশেষ বারাকাহ দিন এবং জান্নাতেও আমাদের একসাথে রাখুন — আমীন। 🤲</p>
+    </div>
+    <div class="letter-timer" aria-label="Marriage duration and anniversary countdown">
+      <p class="letter-timer-label">একসাথে পথচলা · ২৫ নভেম্বর ২০২০</p>
+      <p class="timer-hero" id="tHero"></p>
+      <p class="timer-hms" id="tHms"></p>
+      <p class="timer-next" id="tNext"></p>
+    </div>
+    <p class="letter-sign">— চিরদিন তোমার ইব্রাহিম ♥</p>
+  </div>
+</div>
+<script>
+'use strict';
+// ───────────────────────── 100 well-known languages ─────────────────────────
+const PHRASES = [
+ 'I love you','আমি তোমাকে ভালোবাসি','أحبك','Te amo','Je t’aime','Ich liebe dich','Ti amo','Eu te amo','Я тебя люблю','我爱你',
+ '我愛你','愛してる','사랑해','Aku cinta kamu','Saya cintakan awak','Anh yêu em','ฉันรักคุณ','Mahal kita','ချစ်တယ်','ខ្ញុំស្រលាញ់អ្នក',
+ 'मैं तुमसे प्यार करता हूँ','مجھے تم سے محبت ہے','ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ','હું તને પ્રેમ કરું છું','मी तुझ्यावर प्रेम करतो','நான் உன்னை காதலிக்கிறேன்','నేను నిన్ను ప్రేమిస్తున్నాను','ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു','ମୁଁ ତୁମକୁ ଭଲ ପାଏ',
+ 'মই তোমাক ভাল পাওঁ','म तिमीलाई माया गर्छु','මම ඔයාට ආදරෙයි','دوستت دارم','زه تا سره مینه لرم','Seni seviyorum','Səni sevirəm','Ez ji te hez dikim','אני אוהב אותך','Ես քեզ սիրում եմ',
+ 'მიყვარხარ','Мен сені жақсы көремін','Men seni sevaman','Мен сени сүйөм','Men seni söýýärin','Ман туро дӯст медорам','Би чамд хайртай','ຂ້ອຍຮັກເຈົ້າ','Aku tresna marang kowé','Abdi bogoh ka anjeun',
+ 'Ik hou van jou','Jag älskar dig','Jeg elsker deg','Jeg elsker dig','Minä rakastan sinua','Ég elska þig','Is breá liom thú','Rwy’n dy garu di','Tha gaol agam ort','Ech hunn dech gär',
+ 'Kocham cię','Я тебе кохаю','Я цябе кахаю','Miluji tě','Ľúbim ťa','Szeretlek','Te iubesc','Обичам те','Σ’ αγαπώ','Volim te',
+ 'Волим те','Ljubim te','Те сакам','Të dua','Ma armastan sind','Es tevi mīlu','Aš tave myliu','T’estimo','Maite zaitut','Inħobbok',
+ 'Nakupenda','እወድሃለሁ','Waan ku jeclahay','Ina son ka','Mo nífẹ̀ẹ́ rẹ','A hụrụ m gị n’anya','Ngiyakuthanda','Ndiyakuthanda','Ek is lief vir jou','Ndinokuda',
+ 'Ndagukunda','Sin jaalladha','Tiako ianao','Aloha au iā ʻoe','Kei te aroha au ki a koe','Ou te alofa ia te oe','Mwen renmen ou','Munakuyki','Mi amas vin','ང་ཁྱེད་ལ་དགའ།',
+];
+const NP = PHRASES.length;
+const FONT = '"Segoe UI","Nirmala UI","Noto Sans","Noto Sans Bengali",Ebrima,Gadugi,"Leelawadee UI","Khmer UI","Myanmar Text","Microsoft Himalaya","MV Boli","Microsoft YaHei","Yu Gothic","Malgun Gothic",system-ui,sans-serif';
+
+// world units: graceful long-stem rose proportions
+const WF = 7.6, LH = WF * 1.22, GAP = WF * 0.85, TAU = Math.PI * 2;
+const WID = (() => { const c = document.createElement('canvas').getContext('2d'); c.font = `100px ${FONT}`;
+  return PHRASES.map(p => c.measureText(p).width * WF / 100); })();
+const MAXW = Math.max(...WID);
+
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+
+// ───────────────────────── phrase sprites ─────────────────────────
+// Rotated canvas text is rasterised glyph-by-glyph as paths (≈1 ms each). Instead every phrase is drawn
+// once, upright and white, into an atlas per size level, then stamped as a rotated image (a GPU quad).
+// Colour comes afterwards from one "multiply" tint pass per petal / leaf.
+const LEVELS = [4, 8, 16, 32, 64];
+const ATLAS = new Map();
+function atlas(L) {
+  let a = ATLAS.get(L); if (a) return a;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), pad = Math.ceil(L * 0.15), h = Math.ceil(L * 1.5);
+  x.font = `${L}px ${FONT}`;
+  const AW = L >= 32 ? 4096 : 2048, cells = []; let cx = 0, cy = 0;
+  for (const p of PHRASES) {
+    const w = Math.ceil(x.measureText(p).width) + pad * 2;
+    if (cx + w > AW) { cx = 0; cy += h; }
+    cells.push({ x: cx, y: cy, w, h }); cx += w;
+  }
+  c.width = AW; c.height = cy + h;
+  x.font = `${L}px ${FONT}`; x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+  PHRASES.forEach((p, i) => { const q = cells[i]; x.fillText(p, q.x + q.w / 2, q.y + h / 2); });
+  a = { c, cells }; ATLAS.set(L, a); return a;
+}
+const RS = { atlas: null, cells: null, k: 1, direct: false };
+function drawPhrase(ctx, idx, b, rc, rs, X, Y) {
+  b *= 0.92; ctx.globalAlpha = b <= 0.04 ? 0.04 : b >= 1 ? 1 : b;
+  if (RS.direct) { ctx.setTransform(rc, rs, -rs, rc, X, Y); ctx.fillText(PHRASES[idx], 0, 0); return; }
+  const q = RS.cells[idx], k = RS.k;
+  ctx.setTransform(rc * k, rs * k, -rs * k, rc * k, X, Y);
+  ctx.drawImage(RS.atlas, q.x, q.y, q.w, q.h, -q.w / 2, -q.h / 2, q.w, q.h);
+}
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rand = rng(143);
+
+const OCCLUDER = '#050102'; // identical to the page background: hides text behind a petal without showing any shape
+// Luminous velvety red-rose palette: warm deep crimson crevices → rich ruby → radiant scarlet → silky curled lip.
+function petalTint(k) {
+  const f = k / (LAYERS - 1), mix = (a, b) => '#' + a.map((v, i) => Math.round(v + (b[i] - v) * f).toString(16).padStart(2, '0')).join('');
+  return [
+    [0.00, mix([34, 2, 10], [44, 3, 12])],
+    [0.34, mix([148, 8, 30], [174, 12, 30])],
+    [0.68, mix([232, 20, 48], [248, 26, 46])],
+    [0.88, mix([255, 58, 84], [255, 72, 84])],
+    [1.00, mix([255, 134, 156], [255, 150, 164])],
+  ];
+}
+// Controlled velvet glow: preserves deep 3D shadow crevices between overlapping petals.
+function addGlow(c, strength = 0.42) {
+  const W0 = c.width, H0 = c.height; if (W0 < 8 || H0 < 8) return;
+  const levels = []; let src = c;
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('canvas'); d.width = Math.max(1, Math.ceil(src.width / 2)); d.height = Math.max(1, Math.ceil(src.height / 2));
+    const x = d.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, d.width, d.height);
+    levels.push(d); src = d;
+  }
+  const ctx = c.getContext('2d'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  for (const [i, a] of [[0, 0.14], [1, 0.19], [2, 0.24], [3, 0.28], [4, 0.30]]) { ctx.globalAlpha = a * strength; ctx.drawImage(levels[i], 0, 0, W0, H0); }
+  ctx.restore();
+  for (const d of levels) d.width = d.height = 0;
+}
+
+// ───────────────────────── geometry ─────────────────────────
+const ITEMS = [];
+const R = 760, LAYERS = 8;
+const NPET = [3, 3, 3, 4, 4, 4, 5, 5];
+const RADII = [0.18, 0.28, 0.39, 0.51, 0.63, 0.76, 0.89, 1.00].map(f => R * f);
+const pol = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+function bboxOf(pts) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { x0, y0, x1, y1 }; }
+
+// directional light from the upper left
+const lightAt = (c, s) => 0.5 - 0.5 * (0.58 * c + 0.81 * s);
+
+// text that follows circular rows around the rose centre (petals + sepals)
+function polarText(it, ctx, S, TX, TY, vp) {
+  let row = 0;
+  for (let r = it.rStart; r < it.rEnd; r += LH, row++) {
+    const um = it.umax(r); if (um <= 0) continue;
+    const half = um * it.w / 2 * 1.05, a1 = it.phi0 + half;
+    let idx = (it.seed * 31 + row * 17) % NP;
+    let a = it.phi0 - half - ((it.seed * 0.37 + row * 0.618) % 1) * (WID[idx] + GAP) / r;
+    while (a < a1) {
+      const wv = WID[idx], da = (wv + GAP) / r, ac = a + (wv / 2) / r;
+      const c = Math.cos(ac), s = Math.sin(ac), x = r * c, y = r * s;
+      if (x > vp.x0 && x < vp.x1 && y > vp.y0 && y < vp.y1) {
+        const rot = s > 0 ? ac - Math.PI / 2 : ac + Math.PI / 2;
+        drawPhrase(ctx, idx, it.shade(r, (ac - it.phi0) / (it.w / 2), c, s), Math.cos(rot), Math.sin(rot), x * S + TX, y * S + TY);
+      }
+      a += da; idx = (idx + 1) % NP;
+    }
+  }
+}
+
+function addPetal(k, phi0, w, Rk, seed) {
+  const outerF = k / (LAYERS - 1);
+  const rb = Rk * 0.08, N = 56, edge = [];
+  // Soft, plush, rounded rose-petal curl (no pointy star-like corners)
+  const lipAmp = 0.022 + 0.032 * outerF;
+  const asymAmp = 0.024 * Math.sin(seed * 3.17);
+  const edgeR = u => {
+    const u2 = u * u;
+    const dome = 1 - 0.095 * u2 - 0.115 * u2 * u2;
+    const lip = lipAmp * Math.exp(-u2 * 10);
+    const ruffle = (0.015 + 0.010 * outerF) * Math.sin(u * 4.1 + seed * 1.7) + 0.009 * Math.cos(u * 7.8 + seed * 2.9);
+    return Rk * (dome + lip + ruffle + asymAmp * u);
+  };
+  let maxR = Rk;
+  for (let i = 0; i <= N; i++) {
+    const u = -1 + 2 * i / N, a = phi0 + u * w / 2, r = edgeR(u);
+    if (r > maxR) maxR = r;
+    edge.push(pol(r, a));
+  }
+  const bl = pol(rb, phi0 - w * 0.28), br = pol(rb, phi0 + w * 0.28);
+  const cl = pol(Rk * 0.66, phi0 - w * 0.60), cr = pol(Rk * 0.66, phi0 + w * 0.60);
+  const path = new Path2D(); path.moveTo(...bl); path.quadraticCurveTo(...cl, ...edge[0]);
+  for (const p of edge) path.lineTo(...p);
+  path.quadraticCurveTo(...cr, ...br); path.closePath();
+
+  const rimPath = new Path2D();
+  edge.forEach((p, i) => i ? rimPath.lineTo(...p) : rimPath.moveTo(...p));
+  const petalLight = lightAt(Math.cos(phi0), Math.sin(phi0));
+
+  const depth = 0.72 + 0.28 * Math.pow(outerF, 0.72);
+  const it = {
+    role: 'petal', k, path, rimPath, rimAlpha: 0.06 + 0.12 * petalLight * (0.45 + 0.55 * outerF),
+    bbox: bboxOf([...edge, bl, br, cl, cr]), geo: { r: [rb, maxR] }, phi0, w, seed, Rk, rb,
+    rStart: k > 0 ? Math.max(rb, RADII[k - 1] * 0.56) : rb, rEnd: maxR + LH,
+    // Generous angular span so phrases fill 100% of every ruffled / recurved petal tip cleanly up to the clip
+    umax: r => r > 0.70 * maxR ? Math.min(1.08, Math.sqrt(Math.max(0, (1.03 - r / maxR) / 0.30)) + 0.18) : 1.06,
+    shade(r, u, c, s) {
+      const uc = clamp(u, -1.05, 1.05);
+      const e = edgeR(uc), t = clamp((r - rb) / Math.max(1, e - rb));
+      const light = lightAt(c, s);
+      // Deep velvet cavity at tucked base rising steeply toward the sunlit curved belly
+      const body = 0.06 + 0.60 * Math.pow(t, 1.92);
+      // Directional 3D dome light
+      const lit = 0.26 * light * Math.pow(t, 0.88);
+      // Stronger lateral tuck shadow so adjacent petals clearly separate in 3D
+      const sideDark = 0.36 * Math.pow(Math.max(0, Math.abs(uc) - 0.46) / 0.54, 1.35) * (1 - 0.28 * t);
+      // Delicate radial velvet petal veins
+      const vein = (0.044 * Math.sin(uc * 24 + seed) + 0.022 * Math.cos(uc * 48 - seed * 1.9)) * Math.sin(t * Math.PI) * (0.35 + 0.65 * t);
+      // Luminous curled-back lip contrasting sharply against the dark shadow cast behind it
+      const curl = Math.exp(-Math.pow((t - 0.90) / 0.088, 2)) * (0.48 + 0.52 * Math.exp(-uc * uc * 1.8)) * (0.24 + 0.42 * light);
+      const catchRim = t > 0.93 ? (t - 0.93) * 2.8 * (0.40 + 0.60 * light) : 0;
+      const dome = 0.74 + 0.28 * light;
+      return clamp((body + lit - sideDark + vein + curl + catchRim) * depth * dome, 0.04, 1.08);
+    },
+    tint: petalTint(k),
+    lod: [[0, '#2a020a'], [0.65, '#c2102c'], [1, '#f53652']],
+    shadow: 'rgba(0,0,0,.94)', blur: 28 + k * 2.8,
+    text: polarText,
+  };
+  ITEMS.push(it);
+}
+
+function addSepal(phi0, seed) {
+  const r0 = R * 0.56, rt = R * (1.13 + rand() * 0.11), w = 0.27 + rand() * 0.05;
+  const curve = (seed % 2 ? 1 : -1) * (0.12 + rand() * 0.10);
+  const N = 26, left = [], right = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, r = r0 + (rt - r0) * t;
+    const centerA = phi0 + curve * t * t;
+    const hw = w * 0.5 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.72)), 0.85) * (1 - 0.25 * t);
+    left.push(pol(r, centerA - hw));
+    right.push(pol(r, centerA + hw));
+  }
+  const all = [...left, ...right.reverse()], path = new Path2D();
+  all.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath();
+  ITEMS.push({
+    role: 'sepal', path, bbox: bboxOf(all), geo: { r: [r0, rt] }, phi0: phi0 + curve * 0.45, w: w + Math.abs(curve) * 1.5, seed,
+    rStart: R * 0.76, rEnd: rt + LH,
+    umax: r => { const t = clamp((r - r0) / (rt - r0)); return t < 0.6 ? 1.05 : clamp((1.05 - t) / 0.45) + 0.22; },
+    shade(r, u, c, s) {
+      const t = clamp((r - r0) / (rt - r0));
+      const rib = Math.exp(-Math.pow(u * 4.2, 2)) * 0.20;
+      return clamp(0.18 + 0.46 * Math.pow(t, 1.05) + rib + 0.18 * lightAt(c, s), 0.08, 1);
+    },
+    tint: [[0, '#0a451c'], [0.55, '#1e8e40'], [0.88, '#46bf62'], [1, '#82e08e']],
+    lod: [[0, '#0c3818'], [1, '#32964a']],
+    shadow: 'rgba(0,0,0,.68)', blur: 16, text: polarText,
+  });
+}
+
+function addSpiral(Rs) {
+  const N = 64, pts = [];
+  for (let i = 0; i <= N; i++) {
+    const a = i / N * TAU;
+    const r = Rs * (0.94 + 0.06 * Math.sin(a * 3 + 0.7) + 0.03 * Math.cos(a * 5 - 1.1));
+    pts.push(pol(r, a));
+  }
+  const path = new Path2D();
+  pts.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath();
+  const Pe = Rs / 2.7;
+  ITEMS.push({
+    role: 'bud', k: -1, path, bbox: bboxOf(pts), geo: { r: [0, Rs * 1.05] },
+    tint: [[0, '#6c081e'], [0.35, '#cc1030'], [0.75, '#f5264a'], [1, '#ff738f']],
+    lod: [[0, '#4a0614'], [1, '#cc1634']], shadow: 'rgba(0,0,0,.78)', blur: 24,
+    text(it, ctx, S, TX, TY, vp) {
+      const P = LH * 0.98; let idx = 7, th = TAU * 0.85;
+      for (;;) {
+        const r = P * th / TAU; if (r > Rs * 1.06) break;
+        const wv = WID[idx], ac = th + (wv / 2) / r, c = Math.cos(ac), s = Math.sin(ac), x = r * c, y = r * s;
+        if (x > vp.x0 && x < vp.x1 && y > vp.y0 && y < vp.y1) {
+          // Luminous ruby rosebud swirl folds (rich velvet glow right to the heart)
+          const warp = 0.10 * Math.sin(ac * 3 + 0.6);
+          const ph = (((r / Pe) - ac / TAU + warp) % 1 + 1) % 1;
+          const rot = s > 0 ? ac - Math.PI / 2 : ac + Math.PI / 2;
+          const light = lightAt(c, s);
+          const ridge = 0.24 + 0.72 * Math.pow(ph, 1.52) + (ph > 0.86 ? (ph - 0.86) * 1.6 : 0);
+          const b = ridge * (0.64 + 0.36 * clamp(r / Rs)) * (0.78 + 0.26 * light);
+          drawPhrase(ctx, idx, clamp(b, 0.14, 1.05), Math.cos(rot), Math.sin(rot), x * S + TX, y * S + TY);
+        }
+        th += (wv + GAP) / r; idx = (idx + 1) % NP;
+      }
+    },
+  });
+}
+
+// stem (graceful S-curve with natural taper)
+const STEM = (() => {
+  const P = [[0, 410], [-82, 1200], [136, 2020], [34, 2800]], n = 180, pts = [];
+  let len = 0, prev = null;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, mt = 1 - t;
+    const x = mt ** 3 * P[0][0] + 3 * mt * mt * t * P[1][0] + 3 * mt * t * t * P[2][0] + t ** 3 * P[3][0];
+    const y = mt ** 3 * P[0][1] + 3 * mt * mt * t * P[1][1] + 3 * mt * t * t * P[2][1] + t ** 3 * P[3][1];
+    const dx = 3 * mt * mt * (P[1][0] - P[0][0]) + 6 * mt * t * (P[2][0] - P[1][0]) + 3 * t * t * (P[3][0] - P[2][0]);
+    const dy = 3 * mt * mt * (P[1][1] - P[0][1]) + 6 * mt * t * (P[2][1] - P[1][1]) + 3 * t * t * (P[3][1] - P[2][1]);
+    const d = Math.hypot(dx, dy);
+    if (prev) len += Math.hypot(x - prev[0], y - prev[1]);
+    // Slightly thicker near the calyx & base, slender in the middle
+    const hw = 26 + 8 * Math.exp(-t * 5.5) + 2.5 * Math.pow(t, 2);
+    pts.push({ x, y, nx: -dy / d, ny: dx / d, ang: Math.atan2(dy, dx), len, hw }); prev = [x, y];
+  }
+  return { pts, len, maxHw: 35 };
+})();
+
+function addStem() {
+  const { pts, maxHw } = STEM, path = new Path2D(), all = [];
+  pts.forEach((p, i) => { const x = p.x + p.nx * p.hw, y = p.y + p.ny * p.hw; all.push([x, y]); i ? path.lineTo(x, y) : path.moveTo(x, y); });
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i], x = p.x - p.nx * p.hw, y = p.y - p.ny * p.hw; all.push([x, y]); path.lineTo(x, y); }
+  path.closePath();
+  ITEMS.push({
+    role: 'stem', path, bbox: bboxOf(all), geo: { l: [-140, 600, 220, 2600] },
+    tint: [[0, '#147a34'], [0.45, '#26a04a'], [1, '#105724']],
+    lod: [[0, '#10441e'], [1, '#2f8a42']],
+    shadow: 'rgba(0,0,0,.62)', blur: 14,
+    text(it, ctx, S, TX, TY, vp) {
+      let row = 0;
+      for (let o = -maxHw + LH / 2; o < maxHw; o += LH, row++) {
+        let idx = (row * 23 + 5) % NP, pos = -((row * 0.618) % 1) * 60, j = 0;
+        while (pos < STEM.len) {
+          const wv = WID[idx], cp = pos + wv / 2;
+          while (j < pts.length - 1 && pts[j + 1].len < cp) j++;
+          const p = pts[j];
+          if (Math.abs(o) <= p.hw + LH * 0.6) {
+            const x = p.x + p.nx * o, y = p.y + p.ny * o;
+            if (x > vp.x0 && x < vp.x1 && y > vp.y0 && y < vp.y1) {
+              // Cylindrical 3D lighting (sunlit left ridge, deep right shadow) + shadow cast by rose head
+              const u = o / p.hw;
+              const cyl = 0.24 + 0.68 * Math.exp(-Math.pow((u - 0.32) / 0.64, 2));
+              const headShadow = 0.54 + 0.46 * clamp((cp - 310) / 320);
+              drawPhrase(ctx, idx, clamp(cyl * headShadow, 0.10, 0.98), Math.cos(p.ang), Math.sin(p.ang), x * S + TX, y * S + TY);
+            }
+          }
+          pos += wv + GAP; idx = (idx + 1) % NP;
+        }
+      }
+    },
+  });
+}
+
+function addThorn(f, side, seed) {
+  const sp = STEM.pts[Math.round(f * (STEM.pts.length - 1))];
+  // side: +1 = left side of stem (nx), -1 = right side of stem (-nx)
+  const bx = sp.x + sp.nx * (sp.hw * 0.72) * side, by = sp.y + sp.ny * (sp.hw * 0.72) * side;
+  const tx = Math.cos(sp.ang), ty = Math.sin(sp.ang); // tangent downward along stem
+  const ox = sp.nx * side, oy = sp.ny * side; // outward normal
+  const P = (u, v) => [bx + ox * u + tx * v, by + oy * u + ty * v];
+  const baseTop = P(-6, -34), baseBot = P(-6, 30), tip = P(52, 22);
+  const ctrlTop = P(24, -14), ctrlBot = P(20, 26);
+  const path = new Path2D();
+  path.moveTo(...baseTop); path.quadraticCurveTo(...ctrlTop, ...tip);
+  path.quadraticCurveTo(...ctrlBot, ...baseBot); path.closePath();
+  const ang = Math.atan2(tip[1] - bx, tip[0] - bx), flip = Math.cos(ang) < 0;
+  const ra = flip ? ang + Math.PI : ang, rc = Math.cos(ra), rs = Math.sin(ra);
+  ITEMS.push({
+    role: 'thorn', f, pivot: [sp.x, sp.y], delay: 0.12 + (1 - f) * 1.05,
+    path, bbox: bboxOf([baseTop, baseBot, tip, ctrlTop, ctrlBot]),
+    geo: { l: [...P(0, 0), ...tip] },
+    tint: [[0, '#4a221c'], [0.55, '#924032'], [1, '#cf6d55']],
+    lod: [[0, '#3a1a14'], [1, '#9a4636']],
+    shadow: 'rgba(0,0,0,.55)', blur: 8,
+    text(it, ctx, S, TX, TY, vp) {
+      let row = 0;
+      for (let v = -36; v <= 34; v += LH, row++) {
+        let idx = (seed * 19 + row * 11) % NP, u = -8;
+        while (u < 56) {
+          const wv = WID[idx], uc = u + wv / 2, [x, y] = P(uc, v);
+          if (x > vp.x0 && x < vp.x1 && y > vp.y0 && y < vp.y1) {
+            drawPhrase(ctx, idx, clamp(0.32 + 0.56 * (uc / 52), 0.16, 0.95), rc, rs, x * S + TX, y * S + TY);
+          }
+          u += wv + GAP; idx = (idx + 1) % NP;
+        }
+      }
+    },
+  });
+}
+
+function addPetiole(sp, ang, len, bend, pivot, unfold, delay, seed) {
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const W = (lx, ly) => [sp.x + lx * ca - ly * sa, sp.y + lx * sa + ly * ca];
+  const cy = u => bend * len * 0.14 * Math.sin(Math.PI * u);
+  const N = 24, top = [], bot = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, hw = 13 * (1 - 0.42 * u);
+    top.push(W(u * len, cy(u) - hw));
+    bot.push(W(u * len, cy(u) + hw));
+  }
+  const all = [...top, ...bot.reverse()], path = new Path2D();
+  all.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath();
+  const flip = ca < 0, ra = flip ? ang + Math.PI : ang, rc = Math.cos(ra), rs = Math.sin(ra);
+  ITEMS.push({
+    role: 'leaf', pivot, unfold, delay,
+    path, bbox: bboxOf(all), geo: { l: [...W(0, 0), ...W(len, 0)] },
+    tint: [[0, '#0d5222'], [0.6, '#1f8a3e'], [1, '#3eb55c']],
+    lod: [[0, '#0f3f1c'], [1, '#2a8540']],
+    shadow: 'rgba(0,0,0,.55)', blur: 10,
+    text(it, ctx, S, TX, TY, vp) {
+      let row = 0;
+      for (let ly = -16; ly <= 16; ly += LH, row++) {
+        let idx = (seed * 7 + row * 17) % NP, lx = 0;
+        while (lx < len + 12) {
+          const wv = WID[idx], lc = lx + wv / 2, u = clamp(lc / len), [x, y] = W(lc, cy(u) + ly);
+          if (x > vp.x0 && x < vp.x1 && y > vp.y0 && y < vp.y1) {
+            drawPhrase(ctx, idx, clamp(0.32 + 0.50 * (1 - Math.abs(ly) / 14), 0.14, 0.90), rc, rs, x * S + TX, y * S + TY);
+          }
+          lx += wv + GAP; idx = (idx + 1) % NP;
+        }
+      }
+    },
+  });
+  return { pointAt: u => W(u * len, cy(u)) };
+}
+
+function addLeaflet(origin, ang, Ll, Wd, bend, pivot, unfold, delay, seed) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), bx = origin[0], by = origin[1];
+  const W = (lx, ly) => [bx + lx * ca - ly * sa, by + lx * sa + ly * ca];
+  const hwAt = u => u <= 0 || u >= 1 ? 0 : Wd * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.78)), 0.86);
+  const cy = u => bend * Wd * Math.sin(Math.PI * u);
+  // Realistic serrated rose-leaflet teeth along margins
+  const tooth = (u, ph) => {
+    const fade = Math.sin(Math.PI * clamp(u));
+    const saw = ((u * 26 + ph) % 1);
+    return 1 - 0.075 * fade * (1 - Math.pow(saw, 0.65));
+  };
+  const N = 110, top = [], bot = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, h = hwAt(u);
+    top.push(W(u * Ll, cy(u) - h * tooth(u, 0.25)));
+    bot.push(W(u * Ll, cy(u) + h * tooth(u, 0.72)));
+  }
+  const all = [...top, ...bot.reverse()], path = new Path2D();
+  all.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath();
+  const flip = ca < 0, ra = flip ? ang + Math.PI : ang, rc = Math.cos(ra), rs = Math.sin(ra);
+  ITEMS.push({
+    role: 'leaf', pivot, unfold, delay,
+    path, bbox: bboxOf(all), geo: { l: [...W(0, 0), ...W(Ll, 0)] },
+    tint: [[0, '#0b471e'], [0.42, '#1a8038'], [0.82, '#38b558'], [1, '#72df84']],
+    lod: [[0, '#0d3d1c'], [1, '#31964a']],
+    shadow: 'rgba(0,0,0,.64)', blur: 18,
+    text(it, ctx, S, TX, TY, vp) {
+      let row = 0;
+      const ySpan = Wd * (1.06 + Math.abs(bend));
+      for (let ly = -ySpan; ly < ySpan; ly += LH, row++) {
+        let idx = (seed * 13 + row * 29) % NP, lx = -((row * 0.618) % 1) * 50;
+        while (lx < Ll + LH) {
+          const wv = WID[idx], lc = lx + wv / 2, u = lc / Ll, h = hwAt(u), yr = h > 0 ? (ly - cy(u)) / h : 9;
+          if (Math.abs(yr) < 1.15) {
+            const [x, y] = W(lc, ly);
+            if (x > vp.x0 && x < vp.x1 && y > vp.y0 && y < vp.y1) {
+              // 3D leaf folding along midrib + pinnate lateral veins + glossy highlight
+              const litHalf = flip ? (yr > 0 ? 0.20 : -0.06) : (yr < 0 ? 0.20 : -0.06);
+              const midrib = Math.exp(-Math.pow(yr * 13, 2)) * 0.22 * (1 - 0.35 * u);
+              const lateral = Math.pow(0.5 + 0.5 * Math.cos((u * 12 - Math.abs(yr) * 3.4) * Math.PI * 2), 4) * 0.14 * (1 - Math.abs(yr) * 0.45);
+              const gloss = Math.exp(-Math.pow((u - 0.38) / 0.28, 2) - Math.pow((yr + (flip ? -0.35 : 0.35)) / 0.42, 2)) * 0.24;
+              const baseBody = 0.24 + 0.42 * Math.pow(clamp(1 - Math.abs(yr)), 0.65) + 0.14 * (1 - u * 0.6);
+              drawPhrase(ctx, idx, clamp(baseBody + litHalf + midrib + lateral + gloss, 0.10, 1.04), rc, rs, x * S + TX, y * S + TY);
+            }
+          }
+          lx += wv + GAP; idx = (idx + 1) % NP;
+        }
+      }
+    },
+  });
+}
+
+// ───────────────────────── soil mound & grass blades ─────────────────────────
+const GROUND = STEM.pts[STEM.pts.length - 1];
+function addSoilPatch(layer, rx, yTopFn, yBotFn, seed) {
+  const gx = GROUND.x, gy = GROUND.y, N = 56, top = [], bot = [];
+  let minY = 1e9, maxY = -1e9;
+  for (let i = 0; i <= N; i++) {
+    const u = -1 + 2 * i / N, x = gx + u * rx;
+    const yt = gy + yTopFn(u), yb = gy + yBotFn(u);
+    if (yt < minY) minY = yt; if (yb > maxY) maxY = yb;
+    top.push([x, yt]); bot.push([x, yb]);
+  }
+  const all = [...top, ...bot.reverse()], path = new Path2D();
+  all.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath();
+  ITEMS.push({
+    role: 'soil', layer, fixed: true, path, bbox: bboxOf(all),
+    geo: { l: [gx - rx * 0.4, minY, gx + rx * 0.2, maxY] },
+    tint: layer === 'gfront'
+      ? [[0, '#966542'], [0.32, '#694127'], [0.68, '#361f12'], [1, '#090402']]
+      : [[0, '#805436'], [0.35, '#593620'], [0.72, '#2b180e'], [1, '#080302']],
+    lod: [[0, '#5a3822'], [1, '#140a05']],
+    shadow: 'rgba(0,0,0,.45)', blur: 10,
+    text(it, ctx, S, TX, TY, vp) {
+      let row = 0;
+      for (let y = minY - LH * 0.5; y <= maxY + LH * 0.5; y += LH, row++) {
+        let idx = (seed * 17 + row * 23) % NP;
+        let x = gx - rx - ((row * 0.618) % 1) * 48;
+        while (x < gx + rx + LH) {
+          const wv = WID[idx], xc = x + wv / 2;
+          if (xc > vp.x0 && xc < vp.x1 && y > vp.y0 && y < vp.y1) {
+            const u = clamp((xc - gx) / rx, -1, 1);
+            const yt = gy + yTopFn(u), yb = gy + yBotFn(u);
+            if (y >= yt - LH && y <= yb + LH) {
+              const v = clamp((y - yt) / Math.max(1, yb - yt));
+              const edgeFade = Math.pow(clamp(1 - u * u), 0.52);
+              const botFade = Math.pow(clamp(1 - v), 1.45);
+              const litSlope = 0.72 + 0.34 * clamp(0.5 - u * 0.55);
+              // Organic loamy soil clump texture
+              const grain = 0.14 * Math.sin(xc * 0.048 + y * 0.065 + seed) + 0.09 * Math.cos(xc * 0.11 - y * 0.085);
+              const b = (0.34 + 0.42 * (1 - v) + grain) * litSlope * edgeFade * (0.18 + 0.82 * botFade);
+              drawPhrase(ctx, idx, clamp(b, 0.03, 0.96), 1, 0, xc * S + TX, y * S + TY);
+            }
+          }
+          x += wv + GAP; idx = (idx + 1) % NP;
+        }
+      }
+    },
+  });
+}
+
+function addSoilClod(dx, dy, rx, ry, seed) {
+  const cx = GROUND.x + dx, cy = GROUND.y + dy, N = 20, pts = [];
+  for (let i = 0; i <= N; i++) {
+    const a = i / N * TAU;
+    const rr = 1 + 0.14 * Math.sin(a * 3 + seed) + 0.08 * Math.cos(a * 5 - seed);
+    pts.push([cx + Math.cos(a) * rx * rr, cy + Math.sin(a) * ry * rr]);
+  }
+  const path = new Path2D();
+  pts.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath();
+  ITEMS.push({
+    role: 'soil', layer: 'gfront', fixed: true, path, bbox: bboxOf(pts),
+    geo: { l: [cx - rx, cy - ry, cx + rx, cy + ry] },
+    tint: [[0, '#8f5f3e'], [0.6, '#4f2f1c'], [1, '#1a0e08']],
+    lod: [[0, '#5c3a24'], [1, '#1a0e08']],
+    shadow: 'rgba(0,0,0,.55)', blur: 6,
+    text(it, ctx, S, TX, TY, vp) {
+      let row = 0;
+      for (let y = cy - ry; y <= cy + ry; y += LH, row++) {
+        let idx = (seed * 13 + row * 19) % NP, x = cx - rx - 8;
+        while (x < cx + rx + 8) {
+          const wv = WID[idx], xc = x + wv / 2;
+          if (xc > vp.x0 && xc < vp.x1 && y > vp.y0 && y < vp.y1) {
+            const b = 0.28 + 0.45 * clamp(1 - (y - (cy - ry)) / (2 * ry));
+            drawPhrase(ctx, idx, clamp(b, 0.08, 0.85), 1, 0, xc * S + TX, y * S + TY);
+          }
+          x += wv + GAP; idx = (idx + 1) % NP;
+        }
+      }
+    },
+  });
+}
+
+function addGrassBlade(dx, dy, len, baseW, lean, curve, delay, seed) {
+  const bx = GROUND.x + dx, by = GROUND.y + dy;
+  // Blade grows upward (-Y) with graceful natural lean and arch
+  const N = 28, left = [], right = [], center = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const cx = bx + lean * len * t + curve * len * t * t;
+    const cy = by - len * t * (1 - 0.12 * Math.abs(curve) * t);
+    const dtx = lean + 2 * curve * t;
+    const dty = -(1 - 0.24 * Math.abs(curve) * t);
+    const d = Math.hypot(dtx, dty);
+    const nx = -dty / d, ny = dtx / d;
+    const hw = baseW * 0.5 * Math.pow(1 - t, 1.15);
+    center.push({ x: cx, y: cy, nx, ny, ang: Math.atan2(dty, dtx), t, hw });
+    left.push([cx - nx * hw, cy - ny * hw]);
+    right.push([cx + nx * hw, cy + ny * hw]);
+  }
+  const all = [...left, ...right.reverse()], path = new Path2D();
+  all.forEach((p, i) => i ? path.lineTo(...p) : path.moveTo(...p)); path.closePath();
+  const tip = center[N];
+  ITEMS.push({
+    role: 'grass', pivot: [bx, by], unfold: lean >= 0 ? -0.45 : 0.45, delay,
+    path, bbox: bboxOf(all), geo: { l: [bx, by, tip.x, tip.y] },
+    tint: [[0, '#0d451c'], [0.42, '#248f40'], [0.78, '#52cc66'], [1, '#98ed92']],
+    lod: [[0, '#0e3c1a'], [1, '#48b85a']],
+    shadow: 'rgba(0,0,0,.55)', blur: 9,
+    text(it, ctx, S, TX, TY, vp) {
+      let row = 0;
+      for (let o = -baseW * 0.55; o <= baseW * 0.55; o += LH, row++) {
+        let idx = (seed * 29 + row * 13) % NP, pos = 0;
+        while (pos < len + LH) {
+          const wv = WID[idx], cp = pos + wv / 2, u = clamp(cp / len);
+          const p = center[Math.min(N, Math.round(u * N))];
+          if (Math.abs(o) <= p.hw + LH * 0.7) {
+            const x = p.x + p.nx * o, y = p.y + p.ny * o;
+            if (x > vp.x0 && x < vp.x1 && y > vp.y0 && y < vp.y1) {
+              const flip = Math.cos(p.ang) < 0;
+              const ra = flip ? p.ang + Math.PI : p.ang;
+              const b = 0.22 + 0.66 * Math.pow(u, 0.85) + 0.14 * (1 - Math.abs(o) / Math.max(4, p.hw));
+              drawPhrase(ctx, idx, clamp(b, 0.12, 1.0), Math.cos(ra), Math.sin(ra), x * S + TX, y * S + TY);
+            }
+          }
+          pos += wv + GAP; idx = (idx + 1) % NP;
+        }
+      }
+    },
+  });
+}
+
+function addCompoundLeaf(f, ang, scale, bendDir, seed) {
+  const sp = STEM.pts[Math.round(f * (STEM.pts.length - 1))];
+  const pivot = [sp.x, sp.y];
+  const unfold = Math.cos(ang) < 0 ? 1.05 : -1.05;
+  const baseDelay = 0.24 + (1 - f) * 0.72;
+  const petLen = 195 * scale;
+  const pet = addPetiole(sp, ang, petLen, bendDir, pivot, unfold, baseDelay, seed);
+  // Two smaller flanking side leaflets
+  const sideAnchor = pet.pointAt(0.56);
+  addLeaflet(sideAnchor, ang - 0.78, 320 * scale, 118 * scale, -0.14, pivot, unfold * 1.08, baseDelay + 0.07, seed + 1);
+  addLeaflet(sideAnchor, ang + 0.78, 310 * scale, 114 * scale,  0.14, pivot, unfold * 0.92, baseDelay + 0.11, seed + 2);
+  // Large main terminal leaflet
+  addLeaflet(pet.pointAt(0.95), ang + bendDir * 0.06, 500 * scale, 182 * scale, bendDir * 0.16, pivot, unfold, baseDelay + 0.15, seed + 3);
+}
+
+// build order = painter's order (back to front)
+// 1) Fuller earthy soil mound behind the stem base
+addSoilPatch('gback', 455,
+  u => 20 - 54 * Math.pow(Math.cos(u * Math.PI / 2), 1.38) + 9 * Math.sin(u * 5.2 + 0.8) + 5 * Math.cos(u * 10.5 - 0.4),
+  u => 44 + 88 * Math.pow(Math.cos(u * Math.PI / 2), 1.15) + 7 * Math.sin(u * 6.4 + 1.2),
+  301
+);
+// 2) Back grass blades rising from behind the stem
+const BACK_GRASS = [
+  [-305, 16, 195, 20, -0.36, -0.24, 0.30],
+  [-235,  6, 285, 23, -0.27, -0.20, 0.24],
+  [-165, -4, 360, 25, -0.19, -0.16, 0.20],
+  [ -96,-10, 395, 25, -0.12, -0.11, 0.17],
+  [ -36,-14, 325, 22, -0.06,  0.07, 0.14],
+  [  24,-14, 345, 23,  0.08,  0.09, 0.15],
+  [  92,-10, 405, 26,  0.15,  0.14, 0.18],
+  [ 166, -3, 355, 24,  0.22,  0.18, 0.22],
+  [ 240,  7, 275, 22,  0.29,  0.22, 0.26],
+  [ 312, 18, 185, 19,  0.38,  0.24, 0.32],
+];
+BACK_GRASS.forEach((g, i) => addGrassBlade(...g, 400 + i));
+
+// 3) Stem emerging from the soil, plus front grass blades around its root
+addStem();
+const FRONT_GRASS = [
+  [-260, 20, 165, 19, -0.32, -0.18, 0.36],
+  [-185, 12, 245, 22, -0.22, -0.16, 0.30],
+  [-110,  5, 255, 22, -0.14, -0.12, 0.25],
+  [ -42,  4, 185, 19, -0.14, -0.09, 0.22],
+  [  32,  5, 205, 20,  0.14,  0.10, 0.23],
+  [ 104,  6, 265, 22,  0.19,  0.15, 0.27],
+  [ 184, 13, 225, 21,  0.26,  0.18, 0.32],
+  [ 265, 22, 155, 18,  0.35,  0.21, 0.37],
+];
+FRONT_GRASS.forEach((g, i) => addGrassBlade(...g, 450 + i));
+
+// 4) Foreground soil lip & earth clods wrapping around the stem & grass roots
+addSoilPatch('gfront', 385,
+  u => 16 - 28 * Math.pow(Math.cos(u * Math.PI / 2), 1.5) + 6 * Math.sin(u * 7.2 + 2.0),
+  u => 38 + 92 * Math.pow(Math.cos(u * Math.PI / 2), 1.15) + 5 * Math.cos(u * 5.8 - 0.6),
+  302
+);
+addSoilClod(-340, 48, 42, 20, 310);
+addSoilClod(-235, 64, 30, 15, 311);
+addSoilClod( 258, 62, 36, 17, 312);
+addSoilClod( 358, 46, 38, 18, 313);
+
+// 5) Thorns, compound rose leaves, sepals, petals & bud
+addThorn(0.30, -1, 1);
+addThorn(0.58,  1, 2);
+addThorn(0.83, -1, 3);
+addCompoundLeaf(0.46, Math.PI * 1.08, 0.88,  1, 10);
+addCompoundLeaf(0.71, -Math.PI * 0.09, 0.82, -1, 20);
+for (let i = 0; i < 5; i++) addSepal(i * TAU / 5 + 0.44 + (rand() - 0.5) * 0.24, 40 + i);
+for (let k = LAYERS - 1; k >= 0; k--) {
+  const n = NPET[k], off = k * 2.39996 + rand() * 0.42; // golden-angle spiral layering
+  for (let j = 0; j < n; j++) {
+    const w = TAU / n * (n <= 3 ? 1.44 : 1.54) * (0.93 + rand() * 0.14);
+    const rScale = (k >= 5 ? 0.94 + rand() * 0.13 : 0.95 + rand() * 0.10);
+    addPetal(k, off + j * TAU / n + (rand() - 0.5) * 0.24, w, RADII[k] * rScale, 100 + k * 13 + j);
+  }
+}
+addSpiral(RADII[0] * 0.96);
+
+// 6) Translucent glistening morning dewdrops resting naturally on sunlit petals
+function addDewdrop(x, y, rx, ry, rot, delay) {
+  const pad = Math.max(rx, ry) * 1.7;
+  const path = new Path2D();
+  path.ellipse(x, y, rx, ry, rot, 0, TAU);
+  ITEMS.push({
+    role: 'dew', pivot: [x, y], delay, path,
+    bbox: { x0: x - pad, y0: y - pad, x1: x + pad, y1: y + pad },
+    customDraw(ctx, S, TX, TY) {
+      ctx.save();
+      ctx.setTransform(S, 0, 0, S, TX, TY);
+      ctx.translate(x, y); ctx.rotate(rot);
+      // Soft dark contact shadow offset down-right from upper-left light
+      ctx.fillStyle = 'rgba(18, 0, 5, 0.56)';
+      ctx.beginPath(); ctx.ellipse(rx * 0.20, ry * 0.26, rx * 1.02, ry * 0.96, 0, 0, TAU); ctx.fill();
+      // Crystal translucent water body (dark velvet top-left -> refracted glowing ruby bottom-right)
+      const body = ctx.createRadialGradient(-rx * 0.28, -ry * 0.28, rx * 0.08, rx * 0.16, ry * 0.18, Math.max(rx, ry) * 1.15);
+      body.addColorStop(0, 'rgba(255, 230, 238, 0.36)');
+      body.addColorStop(0.32, 'rgba(120, 8, 32, 0.26)');
+      body.addColorStop(0.76, 'rgba(255, 110, 145, 0.36)');
+      body.addColorStop(1, 'rgba(255, 224, 234, 0.58)');
+      ctx.fillStyle = body;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill();
+      // Refracted lower-right crescent glow
+      ctx.strokeStyle = 'rgba(255, 198, 214, 0.55)';
+      ctx.lineWidth = Math.max(1.2, rx * 0.1);
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0.15, Math.PI * 0.68); ctx.stroke();
+      // Crisp white specular catchlight at upper-left
+      ctx.fillStyle = 'rgba(255, 252, 254, 0.94)';
+      ctx.beginPath(); ctx.ellipse(-rx * 0.34, -ry * 0.34, rx * 0.24, ry * 0.17, -0.5, 0, TAU); ctx.fill();
+      // Tiny secondary pinpoint gleam
+      ctx.fillStyle = 'rgba(255, 240, 246, 0.72)';
+      ctx.beginPath(); ctx.arc(rx * 0.30, ry * 0.34, rx * 0.08, 0, TAU); ctx.fill();
+      ctx.restore();
+    },
+  });
+}
+addDewdrop(-355, -245, 22, 18, -0.45, 3.55);
+addDewdrop(-195, -455, 16, 13, -0.25, 3.78);
+addDewdrop( 310, -290, 18, 15,  0.35, 3.92);
+addDewdrop(-440,  155, 17, 14, -0.60, 4.05);
+
+const BOUNDS = ITEMS.reduce((b, it) => ({ x0: Math.min(b.x0, it.bbox.x0), y0: Math.min(b.y0, it.bbox.y0),
+  x1: Math.max(b.x1, it.bbox.x1), y1: Math.max(b.y1, it.bbox.y1) }), { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 });
+
+// ───────────────────────── renderer ─────────────────────────
+const front = document.getElementById('rose'), fctx = front.getContext('2d');
+let bufA = document.createElement('canvas'), bufB = document.createElement('canvas');
+let gbA = document.createElement('canvas'), gbB = document.createElement('canvas');
+let gfA = document.createElement('canvas'), gfB = document.createElement('canvas');
+let snap = bufA, work = bufB;
+let gBackSnap = gbA, gBackWork = gbB;
+let gFrontSnap = gfA, gFrontWork = gfB;
+let snapView = null;
+let W = 0, H = 0, DPR = 1;
+const view = { s: 1, tx: 0, ty: 0 };
+let interacted = false;
+
+function grad(ctx, it, key) {
+  it._g ??= new WeakMap();
+  let m = it._g.get(ctx); if (!m) { m = new Map(); it._g.set(ctx, m); }
+  let g = m.get(key);
+  if (!g) {
+    g = it.geo.r ? ctx.createRadialGradient(0, 0, it.geo.r[0], 0, 0, it.geo.r[1]) : ctx.createLinearGradient(...it.geo.l);
+    for (const [o, c] of it[key]) g.addColorStop(o, c);
+    m.set(key, g);
+  }
+  return g;
+}
+
+// choose sprite level (or direct text) for a context at a given on-screen font size
+function setupText(ctx, fs) {
+  if (fs > LEVELS[LEVELS.length - 1]) {
+    RS.direct = true; ctx.font = `${fs.toFixed(1)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  } else if (fs >= 0.8) {
+    const L = LEVELS.find(l => l >= fs), a = atlas(L);
+    RS.direct = false; RS.atlas = a.c; RS.cells = a.cells; RS.k = fs / L;
+  }
+}
+
+function drawItem(ctx, it, S, TX, TY, vp, fs) {
+  if (it.customDraw) { it.customDraw(ctx, S, TX, TY); return; }
+  const textOn = fs >= 0.8;
+  ctx.setTransform(S, 0, 0, S, TX, TY);
+  if (it.role === 'petal' || it.role === 'bud') {
+    // Pass 1: Wide soft directional drop shadow for layered 3D petal elevation
+    ctx.shadowColor = 'rgba(0,0,0,.90)';
+    ctx.shadowBlur = Math.min(72, it.blur * 1.95 * S);
+    ctx.shadowOffsetX = Math.min(20, it.blur * S * 0.42);
+    ctx.shadowOffsetY = Math.min(28, it.blur * S * 0.62);
+    ctx.fillStyle = OCCLUDER; ctx.fill(it.path);
+    // Pass 2: Tight deep ambient-occlusion crevice shadow right along the overlapping edge
+    ctx.shadowColor = 'rgba(0,0,0,.98)';
+    ctx.shadowBlur = Math.min(24, it.blur * 0.68 * S);
+    ctx.shadowOffsetX = Math.min(7, it.blur * S * 0.14);
+    ctx.shadowOffsetY = Math.min(10, it.blur * S * 0.22);
+    ctx.fillStyle = OCCLUDER; ctx.fill(it.path);
+  } else {
+    ctx.shadowColor = it.shadow; ctx.shadowBlur = Math.min(48, it.blur * S);
+    ctx.shadowOffsetX = Math.min(14, it.blur * S * 0.22);
+    ctx.shadowOffsetY = Math.min(20, it.blur * S * 0.40);
+    ctx.fillStyle = OCCLUDER; ctx.fill(it.path);
+  }
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+  ctx.save(); ctx.clip(it.path);
+  if (textOn) {
+    if (RS.direct) ctx.fillStyle = '#fff';
+    it.text(it, ctx, S, TX, TY, vp);
+    ctx.globalAlpha = 1; ctx.setTransform(S, 0, 0, S, TX, TY);
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = grad(ctx, it, 'tint'); ctx.fill(it.path);
+    if (it.rimPath) {
+      // Soft warm ruby-velvet catchlight along curled petal edge contrasting against the deep shadow below
+      const zoomFade = clamp(1 - (fs - 10) / 18, 0.15, 1);
+      ctx.globalCompositeOperation = 'screen';
+      ctx.strokeStyle = `rgba(255, 112, 142, ${(it.rimAlpha * zoomFade).toFixed(3)})`;
+      ctx.lineWidth = Math.max(2.0, 4.2 / Math.max(0.55, S));
+      ctx.lineCap = 'round';
+      ctx.stroke(it.rimPath);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  } else { ctx.globalAlpha = 0.88; ctx.fillStyle = grad(ctx, it, 'lod'); ctx.fill(it.path); }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+function* renderJob(ctx, gbCtx, gfCtx, v) {
+  const S = v.s * DPR, TX = v.tx * DPR, TY = v.ty * DPR, cw = ctx.canvas.width, ch = ctx.canvas.height;
+  for (const c of [ctx, gbCtx, gfCtx]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, ch); }
+  const fs = WF * S, pad = MAXW;
+  setupText(ctx, fs); setupText(gbCtx, fs); setupText(gfCtx, fs);
+  const vp = { x0: -TX / S - pad, y0: -TY / S - pad, x1: (cw - TX) / S + pad, y1: (ch - TY) / S + pad };
+  for (const it of ITEMS) {
+    const b = it.bbox;
+    if (b.x1 < vp.x0 || b.x0 > vp.x1 || b.y1 < vp.y0 || b.y0 > vp.y1) continue;
+    const tctx = it.layer === 'gback' ? gbCtx : it.layer === 'gfront' ? gfCtx : ctx;
+    drawItem(tctx, it, S, TX, TY, vp, fs);
+    yield;
+  }
+  addGlow(ctx.canvas);
+  addGlow(gbCtx.canvas, 0.22);
+  addGlow(gfCtx.canvas, 0.22);
+}
+
+const WIND_PIVOT = [STEM.pts[STEM.pts.length - 1].x, STEM.pts[STEM.pts.length - 1].y];
+let windOn = true, windMix = 1, lastWindNow = performance.now();
+let touchPos = 0, touchVel = 0; // gentle damped spring when user touches the rose
+function nudgeRose(dir) {
+  touchVel = clamp(touchVel + dir * 0.42, -0.95, 0.95);
+}
+
+// ───────────────────────── starry night, crescent moon, fireflies & drifting petals ─────────────────────────
+const nightRng = rng(786);
+const STARS = Array.from({ length: 38 }, () => ({
+  x: nightRng(), y: nightRng() * 0.64, r: 0.6 + nightRng() * 1.2,
+  sp: 0.7 + nightRng() * 1.9, ph: nightRng() * TAU, a: 0.22 + nightRng() * 0.42,
+}));
+const FIREFLIES = Array.from({ length: 7 }, (_, i) => ({
+  cx: 0.16 + (i / 6) * 0.68 + (nightRng() - 0.5) * 0.1,
+  cy: 0.30 + nightRng() * 0.56,
+  rx: 0.05 + nightRng() * 0.08, ry: 0.04 + nightRng() * 0.07,
+  sx: 0.18 + nightRng() * 0.22, sy: 0.22 + nightRng() * 0.26,
+  ph: nightRng() * TAU, gp: nightRng() * TAU, gs: 0.9 + nightRng() * 1.1,
+  r: 1.6 + nightRng() * 1.4, front: i >= 5,
+}));
+const FALLING_PETALS = Array.from({ length: 5 }, (_, i) => ({
+  x: 0.12 + nightRng() * 0.76, y: (i / 5) + nightRng() * 0.2,
+  vy: 0.022 + nightRng() * 0.018, sz: 5.5 + nightRng() * 4.5,
+  rot: nightRng() * TAU, vr: (nightRng() - 0.5) * 0.9,
+  ph: nightRng() * TAU, hue: i % 2 ? '#c41634' : '#9c0e28',
+}));
+let moonSprite = null;
+function getMoonSprite() {
+  if (moonSprite) return moonSprite;
+  const s = 140, c = document.createElement('canvas'); c.width = c.height = s;
+  const x = c.getContext('2d'), cx = s / 2, cy = s / 2, r = 24;
+  // Soft silver-blush lunar halo
+  const halo = x.createRadialGradient(cx, cy, r * 0.5, cx, cy, s * 0.48);
+  halo.addColorStop(0, 'rgba(255, 224, 234, .22)');
+  halo.addColorStop(0.45, 'rgba(255, 198, 218, .08)');
+  halo.addColorStop(1, 'rgba(255, 180, 200, 0)');
+  x.fillStyle = halo; x.fillRect(0, 0, s, s);
+  // Crisp crescent shape using temporary offscreen mask
+  const m = document.createElement('canvas'); m.width = m.height = s;
+  const mx = m.getContext('2d');
+  const mg = mx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 2, cx, cy, r);
+  mg.addColorStop(0, '#fff9fa'); mg.addColorStop(0.75, '#ffe5ee'); mg.addColorStop(1, '#e8b8c8');
+  mx.fillStyle = mg; mx.beginPath(); mx.arc(cx, cy, r, 0, TAU); mx.fill();
+  mx.globalCompositeOperation = 'destination-out';
+  mx.beginPath(); mx.arc(cx + r * 0.44, cy - r * 0.22, r * 0.88, 0, TAU); mx.fill();
+  x.drawImage(m, 0, 0);
+  moonSprite = c; return c;
+}
+function drawNightBack(ctx, sec, fade) {
+  if (fade <= 0.01) return;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // Subtle midnight-velvet sky tint at the top
+  const sky = ctx.createLinearGradient(0, 0, 0, ch * 0.72);
+  sky.addColorStop(0, `rgba(26, 5, 16, ${(0.55 * fade).toFixed(3)})`);
+  sky.addColorStop(1, 'rgba(5, 1, 2, 0)');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, ch * 0.72);
+  // Twinkling stars
+  ctx.fillStyle = '#ffeef4';
+  for (const st of STARS) {
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(sec * st.sp + st.ph));
+    ctx.globalAlpha = st.a * tw * fade;
+    ctx.beginPath(); ctx.arc(st.x * cw, st.y * ch, st.r * DPR, 0, TAU); ctx.fill();
+  }
+  // Delicate crescent moon in upper-left (matching the rose's upper-left light!)
+  const moon = getMoonSprite(), ms = Math.min(cw, ch) * 0.22;
+  const msz = clamp(ms, 95 * DPR, 145 * DPR);
+  ctx.globalAlpha = 0.82 * fade;
+  ctx.drawImage(moon, cw * 0.13 - msz * 0.5, ch * 0.16 - msz * 0.5, msz, msz);
+  // Back fireflies
+  drawFireflies(ctx, sec, fade, false);
+  ctx.restore();
+}
+function drawFireflies(ctx, sec, fade, isFront) {
+  if (fade <= 0.01) return;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const f of FIREFLIES) {
+    if (f.front !== isFront) continue;
+    const x = (f.cx + Math.sin(sec * f.sx + f.ph) * f.rx) * cw;
+    const y = (f.cy + Math.cos(sec * f.sy + f.ph * 1.3) * f.ry) * ch;
+    const glow = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(sec * f.gs + f.gp), 2);
+    const rad = f.r * DPR * 5.2;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, `rgba(255, 240, 190, ${(0.88 * glow * fade).toFixed(3)})`);
+    g.addColorStop(0.32, `rgba(255, 195, 115, ${(0.34 * glow * fade).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(255, 160, 80, 0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawFallingPetals(ctx, dt, sec, fade) {
+  if (fade <= 0.01) return;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const windPush = (0.014 + 0.022 * Math.sin(sec * 0.7)) * windMix;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const p of FALLING_PETALS) {
+    p.y += p.vy * dt * (0.45 + 0.55 * windMix);
+    p.x += (windPush + Math.sin(sec * 0.9 + p.ph) * 0.014) * dt;
+    p.rot += p.vr * dt;
+    if (p.y > 1.06) { p.y = -0.06; p.x = 0.14 + Math.random() * 0.72; }
+    if (p.x > 1.06) p.x = -0.04;
+    if (p.x < -0.06) p.x = 1.04;
+    const px = p.x * cw, py = p.y * ch, sz = p.sz * DPR;
+    const edgeFade = clamp(Math.min(p.y * 6, (1.02 - p.y) * 5), 0, 1);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(p.rot);
+    ctx.scale(Math.cos(sec * 1.4 + p.ph) * 0.55 + 0.45, 1);
+    ctx.globalAlpha = 0.52 * edgeFade * fade;
+    ctx.fillStyle = p.hue;
+    ctx.beginPath();
+    ctx.moveTo(0, -sz);
+    ctx.bezierCurveTo(sz * 0.95, -sz * 0.4, sz * 0.8, sz * 0.75, 0, sz);
+    ctx.bezierCurveTo(-sz * 0.8, sz * 0.75, -sz * 0.95, -sz * 0.4, 0, -sz);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+let lastPetalNow = performance.now();
+function windAt(sec) {
+  // Organic layered breeze: primary sway + soft secondary harmonic + gentle gust swell
+  const gust = 0.72 + 0.28 * Math.sin(sec * 0.43 + 0.7);
+  const wave = Math.sin(sec * 1.12) * 0.68
+             + Math.sin(sec * 1.87 + 1.3) * 0.22
+             + Math.sin(sec * 0.54 + 2.4) * 0.18;
+  const sway = wave * gust;
+  return {
+    rot: sway * 0.026,
+    shear: sway * 0.024,
+    bob: Math.sin(sec * 2.24 + 0.5) * 4.0,
+    breath: 1 + 0.0045 * Math.sin(sec * 1.55),
+    gust,
+  };
+}
+function applyWind(ctx, v, now, damp = 1) {
+  const m = damp * windMix;
+  const tp = touchPos * damp;
+  if (m < 0.001 && Math.abs(tp) < 0.0005) return;
+  const w = m >= 0.001 ? windAt(now * 0.001) : { rot: 0, shear: 0, bob: 0, breath: 1 };
+  const px = (WIND_PIVOT[0] * v.s + v.tx) * DPR;
+  const py = (WIND_PIVOT[1] * v.s + v.ty) * DPR;
+  ctx.translate(px, py + w.bob * v.s * DPR * m);
+  ctx.rotate(w.rot * m + tp * 0.042);
+  ctx.transform(1, 0, -(w.shear * m + tp * 0.036), 1 + (w.breath - 1) * m, 0, 0);
+  ctx.translate(-px, -py);
+}
+
+function present(now = performance.now()) {
+  if (intro) return;
+  const pdt = Math.min(0.08, Math.max(0, (now - lastPetalNow) * 0.001));
+  lastPetalNow = now;
+  const sec = now * 0.001;
+  fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height);
+  if (!snapView) return;
+  const baseS = fitView().s || 1;
+  const zoomRatio = view.s / baseS;
+  const skyFade = clamp(1 - (zoomRatio - 1.25) / 1.0, 0, 1);
+  // 0) Dreamy starry night sky, crescent moon & background fireflies
+  drawNightBack(fctx, sec, skyFade);
+  const k = view.s / snapView.s;
+  const dx = (view.tx - k * snapView.tx) * DPR, dy = (view.ty - k * snapView.ty) * DPR;
+  fctx.imageSmoothingQuality = 'high';
+  // 1) Back soil mound stays firmly grounded (no wind tilt)
+  fctx.setTransform(k, 0, 0, k, dx, dy);
+  fctx.drawImage(gBackSnap, 0, 0);
+  // 2) Rose + grass sway softly in the breeze, pivoted right inside the earth
+  const damp = 1 / (1 + Math.max(0, zoomRatio - 1.15) * 1.35);
+  fctx.save();
+  fctx.setTransform(1, 0, 0, 1, 0, 0);
+  applyWind(fctx, view, now, damp);
+  fctx.transform(k, 0, 0, k, dx, dy);
+  fctx.drawImage(snap, 0, 0);
+  fctx.restore();
+  // 3) Front soil lip stays rooted in front of the stem & grass bases
+  fctx.setTransform(k, 0, 0, k, dx, dy);
+  fctx.drawImage(gFrontSnap, 0, 0);
+  // 4) Soft drifting petals & foreground fireflies
+  drawFallingPetals(fctx, pdt, sec, skyFade);
+  drawFireflies(fctx, sec, skyFade, true);
+}
+function windLoop(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - lastWindNow) * 0.001));
+  lastWindNow = now;
+  const target = windOn ? 1 : 0;
+  if (Math.abs(windMix - target) > 0.001) windMix += (target - windMix) * Math.min(1, dt * 4.5);
+  else windMix = target;
+  if (Math.abs(touchPos) > 0.0004 || Math.abs(touchVel) > 0.0004) {
+    const acc = -22 * touchPos - 4.2 * touchVel;
+    touchVel += acc * dt;
+    touchPos += touchVel * dt;
+  } else { touchPos = 0; touchVel = 0; }
+  if (!document.hidden) {
+    if (!intro && snapView) present(now);
+    if (typeof bloomAudio !== 'undefined') bloomAudio.updateAmbient(now * 0.001, windMix);
+  }
+  requestAnimationFrame(windLoop);
+}
+requestAnimationFrame(windLoop);
+
+let job = null, renderTimer = 0, firstDone = false;
+function startRender(progressive = true) {
+  const v = { ...view }, ctx = work.getContext('2d'), gbCtx = gBackWork.getContext('2d'), gfCtx = gFrontWork.getContext('2d');
+  const gen = renderJob(ctx, gbCtx, gfCtx, v), me = {};
+  job = me;
+  const step = () => {
+    if (job !== me) return;
+    const t0 = performance.now();
+    while (performance.now() - t0 < 12) {
+      if (gen.next().done) {
+        [snap, work] = [work, snap];
+        [gBackSnap, gBackWork] = [gBackWork, gBackSnap];
+        [gFrontSnap, gFrontWork] = [gFrontWork, gFrontSnap];
+        snapView = v; job = null; present();
+        if (!firstDone) { firstDone = true; document.getElementById('loading').classList.add('gone'); }
+        window.__roseRendered = (window.__roseRendered || 0) + 1;
+        return;
+      }
+    }
+    if (!snapView && progressive && !intro) { // first paint: show the rose growing piece by piece
+      fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, front.width, front.height);
+      fctx.drawImage(gBackWork, 0, 0); fctx.drawImage(work, 0, 0); fctx.drawImage(gFrontWork, 0, 0);
+      front.classList.add('ready');
+    }
+    requestAnimationFrame(step);
+  };
+  front.classList.add('ready');
+  requestAnimationFrame(step);
+}
+function scheduleRender(delay = 140) {
+  job = null; clearTimeout(renderTimer); renderTimer = setTimeout(startRender, delay);
+}
+
+// ───────────────────────── bloom animation ─────────────────────────
+// Every part is pre-rendered once into its own small bitmap; the animation then only moves,
+// scales and fades those bitmaps (≈80 drawImage calls per frame), so it stays smooth on phones.
+let intro = null;
+const easeOut = p => 1 - Math.pow(1 - clamp(p), 3);
+const easeInOut = p => { p = clamp(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+const easeBack = p => { p = clamp(p); const c = 1.4; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const BLOOM_T = 4.6;
+
+function* buildSprites(v, q) {
+  const S = v.s * DPR * q, TX = v.tx * DPR * q, TY = v.ty * DPR * q, fs = WF * S;
+  const all = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 }, out = [];
+  for (const it of ITEMS) {
+    const pad = Math.ceil(Math.max(44 * q * DPR, 70 * S)), b = it.bbox;
+    const x0 = Math.floor(b.x0 * S + TX - pad), y0 = Math.floor(b.y0 * S + TY - pad);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(b.x1 * S + TX + pad) - x0); c.height = Math.max(1, Math.ceil(b.y1 * S + TY + pad) - y0);
+    const ctx = c.getContext('2d'); setupText(ctx, fs);
+    drawItem(ctx, it, S, TX - x0, TY - y0, all, fs);
+    if (it.role !== 'dew') addGlow(c, it.role === 'soil' ? 0.20 : 0.36);
+    out.push({ c, x0, y0, it }); yield;
+  }
+  return out;
+}
+
+// how each part moves at time t (seconds): scale, rotation, opacity, pivot (world), optional reveal
+function pose(it, t) {
+  switch (it.role) {
+    case 'soil': return { sc: 1, rot: 0, a: clamp(t / 0.35), pivot: WIND_PIVOT };
+    case 'grass': {
+      const p = (t - it.delay) / 0.72, e = easeBack(p);
+      return { sc: Math.max(0, e), rot: (1 - easeOut(p)) * it.unfold, a: clamp(p * 3.5), pivot: it.pivot };
+    }
+    case 'stem': return { sc: 1, rot: 0, a: 1, reveal: easeInOut(t / 1.2) };
+    case 'thorn': {
+      const p = (t - it.delay) / 0.38;
+      return { sc: Math.max(0, easeBack(p)), rot: 0, a: clamp(p * 3), pivot: it.pivot };
+    }
+    case 'leaf': {
+      const p = (t - it.delay) / 0.95, e = easeBack(p);
+      return { sc: Math.max(0, e), rot: (1 - easeOut(p)) * it.unfold, a: clamp(p * 4), pivot: it.pivot };
+    }
+    case 'sepal': { // sepals hug the flower and open with it
+      const p = (t - 0.95) / 0.5;
+      return { sc: clamp(bloomRadius(t) / R * 1.03, 0.05, 1), rot: (1 - easeOut((t - 0.95) / 3.4)) * 0.3, a: clamp(p * 2), pivot: [0, 0] };
+    }
+    case 'dew': {
+      const p = (t - it.delay) / 0.55;
+      return { sc: Math.max(0, easeBack(p)), rot: 0, a: clamp(p * 2.5), pivot: it.pivot };
+    }
+    default: return petalPose(it.k, t);
+  }
+}
+// outer radius of the opening flower at time t (used to keep the sepals snug)
+function bloomRadius(t) {
+  let r = RADII[2] * petalPose(2, t).sc;
+  for (let k = 3; k < LAYERS; k++) { const P = petalPose(k, t); if (P.a > 0) r = Math.max(r, RADII[k] * P.sc); }
+  return r;
+}
+function petalPose(k, t) {
+    {
+      if (k <= 2) { // closed bud appears, then slowly loosens
+        const p1 = (t - 0.95) / 0.72, p2 = (t - 1.62) / 2.85;
+        const sc = (0.22 + 0.40 * easeOut(p1)) + 0.38 * easeInOut(p2);
+        return { sc, rot: -0.70 * (1 - easeOut(p1)) - 0.24 * (1 - easeInOut(p2)), a: clamp(p1 * 3), pivot: [0, 0] };
+      }
+      const start = 1.42 + (k - 3) * 0.38, p = (t - start) / 1.45, e = easeOut(p);
+      const s0 = 0.58 * RADII[2] / RADII[k];
+      return { sc: s0 + (1 - s0) * e, rot: -(0.52 + 0.045 * k) * (1 - e), a: clamp(p * 3.5), pivot: [0, 0] };
+    }
+}
+
+function drawBloomFrame(targetCtx, sprites, t, v, q, now, layerFilter = 'all') {
+  const S = v.s * DPR, TX = v.tx * DPR, TY = v.ty * DPR;
+  targetCtx.setTransform(1, 0, 0, 1, 0, 0); targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
+  targetCtx.imageSmoothingQuality = 'high';
+  if (now !== null && layerFilter === 'all') drawNightBack(targetCtx, now * 0.001, clamp(t / 1.4, 0.25, 1));
+  // while the flower is still small it sits down on the stem tip, then rises as it opens
+  const headDrop = Math.max(0, STEM.pts[0].y - bloomRadius(t) * 0.92) * S;
+  for (const sp of sprites) {
+    const itLayer = sp.it.layer || 'main';
+    if (layerFilter !== 'all' && itLayer !== layerFilter) continue;
+    const P = pose(sp.it, t), head = sp.it.role === 'petal' || sp.it.role === 'bud' || sp.it.role === 'sepal' || sp.it.role === 'dew';
+    if (P.a <= 0 || P.sc <= 0.001) continue;
+    targetCtx.save();
+    if (now !== null && !sp.it.fixed) applyWind(targetCtx, v, now, 1);
+    if (P.reveal !== undefined) { // stem grows upward out of the soil
+      if (P.reveal <= 0) { targetCtx.restore(); continue; }
+      const y0 = STEM.pts[0].y - 60, y1 = STEM.pts[STEM.pts.length - 1].y + 20, cut = (y1 - (y1 - y0) * P.reveal) * S + TY;
+      targetCtx.beginPath(); targetCtx.rect(0, cut, targetCtx.canvas.width, targetCtx.canvas.height); targetCtx.clip();
+    }
+    targetCtx.globalAlpha = P.a;
+    const px = (P.pivot ? P.pivot[0] : 0) * S + TX, py = (P.pivot ? P.pivot[1] : 0) * S + TY;
+    if (head) targetCtx.translate(0, headDrop);
+    targetCtx.translate(px, py); targetCtx.rotate(P.rot); targetCtx.scale(P.sc, P.sc); targetCtx.translate(-px, -py);
+    targetCtx.scale(1 / q, 1 / q);
+    targetCtx.drawImage(sp.c, sp.x0, sp.y0);
+    targetCtx.restore();
+  }
+  if (now !== null && layerFilter === 'all') drawFireflies(targetCtx, now * 0.001, clamp((t - 1.4) / 1.5, 0, 1), true);
+}
+
+// ───────────────────────── bloom audio & controls (Web Audio API) ─────────────────────────
+const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+const zinBtn = document.getElementById('zin');
+const zoutBtn = document.getElementById('zout');
+const zresetBtn = document.getElementById('zreset');
+const bloomBtn = document.getElementById('bloom');
+const soundBtn = document.getElementById('sound');
+
+function syncControlStates() {
+  if (!W || !H) return;
+  const f = fitView();
+  zinBtn.disabled = view.s >= maxS() * 0.985;
+  zoutBtn.disabled = view.s <= minS() * 1.015;
+  const atFit = Math.abs(view.s - f.s) / Math.max(0.001, f.s) < 0.04
+    && Math.hypot(view.tx - f.tx, view.ty - f.ty) < 12;
+  zresetBtn.classList.toggle('hidden-ctl', atFit);
+  bloomBtn.classList.toggle('blooming', Boolean(intro));
+  bloomBtn.classList.toggle('active', Boolean(intro));
+}
+
+const bloomAudio = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, dryBus = null, wetBus = null, master = null, noiseBuf = null;
+  let ambBreezeGain = null, ambBreezeFilt = null, ambPadGain = null, ambStarted = false;
+  let muted = false, activeSession = null, playedOnce = false; // sound ON by default
+
+  function syncUi() {
+    soundBtn.innerHTML = muted ? ICON_SOUND_OFF : ICON_SOUND_ON;
+    soundBtn.classList.toggle('active', !muted);
+    soundBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    soundBtn.setAttribute('data-tip', muted ? 'সাউন্ড চালু করুন (M)' : 'সাউন্ড বন্ধ করুন (M)');
+  }
+  syncUi();
+
+  function buildReverb(c) {
+    const sr = c.sampleRate, len = Math.floor(sr * 2.6), buf = c.createBuffer(2, len, sr);
+    const fadeIn = Math.floor(sr * 0.015);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch); let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, 2.7) * Math.min(1, i / fadeIn);
+        lp = lp * 0.64 + (Math.random() * 2 - 1) * 0.36;
+        d[i] = lp * env;
+      }
+    }
+    const conv = c.createConvolver(); conv.buffer = buf; return conv;
+  }
+
+  function buildNoise(c) {
+    const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048;
+      d[i] = (b0 + b1 + b2 + w * 0.018) * 1.4;
+    }
+    return buf;
+  }
+
+  function startAmbient(c) {
+    if (ambStarted) return;
+    ambStarted = true;
+    // Ultra-gentle continuous evening breeze rustle synced with wind sway
+    const nSrc = c.createBufferSource(); nSrc.buffer = noiseBuf; nSrc.loop = true;
+    ambBreezeFilt = c.createBiquadFilter(); ambBreezeFilt.type = 'bandpass'; ambBreezeFilt.frequency.value = 340; ambBreezeFilt.Q.value = 1.4;
+    ambBreezeGain = c.createGain(); ambBreezeGain.gain.value = 0.0001;
+    nSrc.connect(ambBreezeFilt); ambBreezeFilt.connect(ambBreezeGain); ambBreezeGain.connect(wetBus);
+    nSrc.start();
+
+    // Barely-there warm moonlight harmonic shimmer (D3, A3, F#4) so sound-on always feels gently alive
+    ambPadGain = c.createGain(); ambPadGain.gain.value = 0.0001;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    ambPadGain.connect(lp); lp.connect(wetBus);
+    for (const [f, g] of [[146.83, 0.38], [220.00, 0.30], [369.99, 0.20]]) {
+      const osc = c.createOscillator(), og = c.createGain();
+      osc.type = 'sine'; osc.frequency.value = f; og.gain.value = g;
+      osc.connect(og); og.connect(ambPadGain); osc.start();
+    }
+  }
+
+  function updateAmbient(sec, wMix) {
+    if (!ctx || !ambStarted || ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    const gust = 0.72 + 0.28 * Math.sin(sec * 0.43 + 0.7);
+    const breezeVol = muted ? 0 : (0.012 + 0.014 * gust) * wMix;
+    const padVol = muted ? 0 : (0.011 + 0.004 * Math.sin(sec * 0.55));
+    ambBreezeGain.gain.setTargetAtTime(breezeVol, now, 0.18);
+    ambBreezeFilt.frequency.setTargetAtTime(270 + 180 * gust, now, 0.25);
+    ambPadGain.gain.setTargetAtTime(padVol, now, 0.35);
+  }
+
+  function ensure() {
+    if (!AC) return null;
+    if (!ctx) {
+      try {
+        ctx = new AC();
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
+        master = ctx.createGain(); master.gain.value = (muted || document.hidden) ? 0 : 0.9;
+        dryBus = ctx.createGain(); dryBus.gain.value = 0.68;
+        const conv = buildReverb(ctx);
+        wetBus = ctx.createGain(); wetBus.gain.value = 0.48;
+        dryBus.connect(comp);
+        wetBus.connect(conv); conv.connect(comp);
+        comp.connect(master); master.connect(ctx.destination);
+        noiseBuf = buildNoise(ctx);
+        startAmbient(ctx);
+      } catch { ctx = null; }
+    }
+    return ctx;
+  }
+
+  function panNode(c, pan) {
+    if (typeof c.createStereoPanner === 'function') {
+      const p = c.createStereoPanner(); p.pan.value = pan; return p;
+    }
+    return c.createGain();
+  }
+
+  function stop(fade = 0.28) {
+    if (!activeSession || !ctx) { activeSession = null; return; }
+    const s = activeSession; activeSession = null;
+    const now = ctx.currentTime;
+    try {
+      s.gain.gain.cancelScheduledValues(now);
+      s.gain.gain.setValueAtTime(Math.max(0.0001, s.gain.gain.value), now);
+      s.gain.gain.exponentialRampToValueAtTime(0.0001, now + fade);
+      const cut = now + fade + 0.04;
+      for (const n of s.nodes) { try { n.stop(cut); } catch {} }
+    } catch {}
+  }
+
+  function scheduleBloom(c, offset) {
+    stop(0.18);
+    const base = c.currentTime - offset;
+    const sg = c.createGain(); sg.gain.value = 1;
+    sg.connect(dryBus); sg.connect(wetBus);
+    const nodes = [];
+    activeSession = { gain: sg, nodes };
+    playedOnce = true;
+
+    const at = t => base + t;
+    const now = c.currentTime;
+
+    // 1) Gentle breeze / silk swell
+    function airSwell(t0, dur, f0, f1, peak, pan = 0) {
+      const start = Math.max(now, at(t0)), end = at(t0 + dur), span = end - start;
+      if (span <= 0.08) return;
+      const src = c.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const filt = c.createBiquadFilter(); filt.type = 'bandpass'; filt.Q.value = 1.6;
+      filt.frequency.setValueAtTime(f0, start);
+      filt.frequency.exponentialRampToValueAtTime(f1, start + span * 0.6);
+      filt.frequency.exponentialRampToValueAtTime(Math.max(120, f0 * 0.85), end);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(peak, start + Math.min(0.45, span * 0.45));
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      const p = panNode(c, pan);
+      src.connect(filt); filt.connect(g); g.connect(p); p.connect(sg);
+      src.start(start); src.stop(end + 0.05); nodes.push(src);
+    }
+
+    // 2) Warm lush pad chord voice
+    function padVoice(freq, t0, dur, peak, pan = 0) {
+      const start = Math.max(now, at(t0)), end = at(t0 + dur), span = end - start;
+      if (span <= 0.1) return;
+      const filt = c.createBiquadFilter(); filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(340, start);
+      filt.frequency.exponentialRampToValueAtTime(1250, start + span * 0.45);
+      filt.frequency.exponentialRampToValueAtTime(420, end);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(peak, start + Math.min(0.85, span * 0.35));
+      g.gain.setValueAtTime(peak * 0.85, start + span * 0.62);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      const p = panNode(c, pan);
+      for (const [type, det] of [['sine', 1], ['triangle', 1.0025], ['sine', 0.9975]]) {
+        const osc = c.createOscillator(); osc.type = type; osc.frequency.setValueAtTime(freq * det, start);
+        const og = c.createGain(); og.gain.value = type === 'triangle' ? 0.28 : 0.4;
+        osc.connect(og); og.connect(filt);
+        osc.start(start); osc.stop(end + 0.06); nodes.push(osc);
+      }
+      filt.connect(g); g.connect(p); p.connect(sg);
+    }
+
+    // 3) Romantic harp + celesta bloom note
+    function harpNote(freq, t0, dur, peak, pan = 0) {
+      if (t0 < offset - 0.03) return;
+      const start = Math.max(now, at(t0)), end = start + dur;
+      const p = panNode(c, pan); p.connect(sg);
+      const partials = [[1, 1.0, dur], [2, 0.24, dur * 0.55], [3, 0.065, Math.min(0.45, dur * 0.28)]];
+      for (const [mult, amp, dec] of partials) {
+        const osc = c.createOscillator(); osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * mult, start);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(peak * amp, start + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dec);
+        osc.connect(g); g.connect(p);
+        osc.start(start); osc.stop(start + dec + 0.04); nodes.push(osc);
+      }
+    }
+
+    // Stem rise (0.00 - 1.20s): warm air + D major foundation pad
+    airSwell(0.0, 1.45, 200, 640, 0.032, 0);
+    padVoice(146.83, 0.02, 2.3, 0.055, -0.15); // D3
+    padVoice(220.00, 0.12, 2.2, 0.048,  0.15); // A3
+    padVoice(369.99, 0.35, 2.0, 0.036,  0.00); // F#4
+
+    // Two leaves unfurling (0.505s & 0.685s)
+    harpNote(440.00, 0.50, 1.6, 0.085,  0.30); // A4
+    harpNote(554.37, 0.68, 1.7, 0.088, -0.30); // C#5
+
+    // Sepals & inner bud awakening (0.95s - 1.44s)
+    harpNote(293.66, 0.95, 1.8, 0.085,  0.00); // D4
+    harpNote(369.99, 1.12, 1.8, 0.090, -0.16); // F#4
+    harpNote(440.00, 1.28, 1.8, 0.092,  0.16); // A4
+
+    // Outer petal layers opening (k=3..8: 1.45, 1.81, 2.17, 2.53, 2.89, 3.25s)
+    padVoice(196.00, 1.45, 2.0, 0.046, -0.20); // G3 (warm lift)
+    padVoice(246.94, 1.55, 1.9, 0.038,  0.20); // B3
+    harpNote(587.33, 1.45, 2.1, 0.105, -0.25); // D5
+    harpNote(659.25, 1.81, 2.1, 0.108,  0.25); // E5
+    harpNote(739.99, 2.17, 2.3, 0.115, -0.32); // F#5
+    airSwell(2.35, 1.65, 320, 960, 0.028, 0.08);
+    harpNote(880.00, 2.53, 2.4, 0.112,  0.32); // A5
+    harpNote(783.99, 2.89, 1.9, 0.098, -0.22); // G5
+    harpNote(739.99, 3.07, 1.9, 0.095,  0.18); // F#5
+    harpNote(659.25, 3.25, 2.2, 0.102, -0.18); // E5
+
+    // Full bloom resolution (3.45s - 4.60s, ringing out warmly till ~7.0s)
+    padVoice(146.83, 3.30, 3.6, 0.060, -0.22); // D3
+    padVoice(220.00, 3.35, 3.5, 0.050,  0.22); // A3
+    padVoice(293.66, 3.45, 3.4, 0.044, -0.10); // D4
+    padVoice(369.99, 3.55, 3.3, 0.042,  0.10); // F#4
+    const finale = [
+      [293.66, 3.58, -0.38, 0.090], // D4
+      [440.00, 3.67, -0.24, 0.092], // A4
+      [587.33, 3.76, -0.10, 0.098], // D5
+      [659.25, 3.85,  0.04, 0.095], // E5
+      [739.99, 3.94,  0.18, 0.105], // F#5
+      [880.00, 4.04,  0.30, 0.100], // A5
+      [1108.73, 4.15, -0.20, 0.068], // C#6
+      [1174.66, 4.26,  0.22, 0.078], // D6
+    ];
+    for (const [f, t0, pan, amp] of finale) harpNote(f, t0, 2.8, amp, pan);
+    // Shimmering sparkles at full bloom
+    harpNote(1479.98, 4.38, 1.9, 0.032, -0.36); // F#6
+    harpNote(1760.00, 4.52, 2.0, 0.026,  0.36); // A6
+  }
+
+  function play(offset = 0) {
+    if (muted) return;
+    const c = ensure(); if (!c) return;
+    if (c.state === 'running') { scheduleBloom(c, offset); return; }
+    c.resume().then(() => {
+      if (!muted && c.state === 'running' && intro && !intro.cancel) {
+        const cur = intro.startedAt ? Math.max(0, (performance.now() - intro.startedAt) / 1000) : offset;
+        if (cur < BLOOM_T) scheduleBloom(c, cur);
+      }
+    }).catch(() => {});
+  }
+
+  function unlock() {
+    const c = ensure(); if (!c) return Promise.resolve(false);
+    if (c.state === 'running') return Promise.resolve(true);
+    return c.resume().then(() => c.state === 'running').catch(() => false);
+  }
+
+  function tryAutoplay() {
+    const c = ensure(); if (!c) return Promise.resolve(true);
+    if (c.state === 'running') return Promise.resolve(true);
+    return new Promise(resolve => {
+      let done = false;
+      const fin = ok => { if (!done) { done = true; resolve(ok); } };
+      c.resume().then(() => fin(c.state === 'running')).catch(() => fin(false));
+      setTimeout(() => fin(c.state === 'running'), 95);
+    });
+  }
+
+  function chime() {
+    const c = ensure(); if (!c || muted || c.state !== 'running') return;
+    const now = c.currentTime, g = c.createGain();
+    g.connect(dryBus); g.connect(wetBus);
+    [[587.33, 0], [880.00, 0.09]].forEach(([f, dt]) => {
+      const osc = c.createOscillator(), og = c.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + dt);
+      og.gain.setValueAtTime(0.0001, now + dt);
+      og.gain.linearRampToValueAtTime(0.07, now + dt + 0.015);
+      og.gain.exponentialRampToValueAtTime(0.0001, now + dt + 1.1);
+      osc.connect(og); og.connect(g); osc.start(now + dt); osc.stop(now + dt + 1.15);
+    });
+  }
+
+  function tick(freq = 659.25) {
+    const c = ensure(); if (!c || muted || c.state !== 'running') return;
+    const now = c.currentTime, osc = c.createOscillator(), og = c.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+    og.gain.setValueAtTime(0.0001, now);
+    og.gain.linearRampToValueAtTime(0.026, now + 0.008);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    osc.connect(og); og.connect(dryBus); og.connect(wetBus);
+    osc.start(now); osc.stop(now + 0.26);
+  }
+
+  // Sweet kalimba / crystal bell "tung tung" chime when touching the rose
+  const TUNG_PETAL = [
+    [587.33, 880.00], [659.25, 987.77], [739.99, 1174.66], [880.00, 1174.66],
+    [739.99, 1108.73], [587.33, 739.99], [987.77, 1318.51], [880.00, 1479.98],
+  ];
+  const TUNG_LEAF = [[440.00, 587.33], [369.99, 587.33], [493.88, 739.99]];
+  const TUNG_STEM = [[293.66, 440.00], [329.63, 493.88]];
+  let tungIdx = 0;
+
+  function tungTung(role, screenX) {
+    if (muted) return;
+    const c = ensure(); if (!c) return;
+    const fire = () => {
+      if (muted || c.state !== 'running') return;
+      const now = c.currentTime;
+      const pan = clamp((screenX / Math.max(1, W)) * 2 - 1, -0.7, 0.7);
+      const bank = (role === 'petal' || role === 'bud') ? TUNG_PETAL
+                 : (role === 'stem' || role === 'thorn') ? TUNG_STEM : TUNG_LEAF;
+      const [f1, f2] = bank[tungIdx++ % bank.length];
+      const strike = (freq, dt, vol) => {
+        const t0 = now + dt;
+        const p = panNode(c, pan); p.connect(dryBus); p.connect(wetBus);
+        // Fundamental singing tone + kalimba harmonic + crisp wooden/crystal "t-" attack
+        const partials = [[1, 1.0, 1.25], [2, 0.28, 0.46], [3, 0.11, 0.18], [4.95, 0.055, 0.042]];
+        for (const [mult, amp, dec] of partials) {
+          const osc = c.createOscillator(), og = c.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq * mult, t0);
+          og.gain.setValueAtTime(0.0001, t0);
+          og.gain.linearRampToValueAtTime(vol * amp, t0 + 0.004);
+          og.gain.exponentialRampToValueAtTime(0.0001, t0 + dec);
+          osc.connect(og); og.connect(p);
+          osc.start(t0); osc.stop(t0 + dec + 0.04);
+        }
+      };
+      strike(f1, 0, 0.13);      // first "tung"
+      strike(f2, 0.115, 0.115); // second harmonic "tung"
+    };
+    if (c.state === 'running') fire();
+    else c.resume().then(fire).catch(() => {});
+  }
+
+  function setVisible(vis) {
+    if (!master || !ctx) return;
+    master.gain.setTargetAtTime((muted || !vis) ? 0 : 0.9, ctx.currentTime, 0.08);
+  }
+
+  function toggle() {
+    const blocked = !muted && (!ctx || ctx.state !== 'running');
+    if (blocked) {
+      unlock().then(ok => {
+        if (!ok) return;
+        if (!interacted) playIntro(); else chime();
+      });
+      return;
+    }
+    muted = !muted;
+    syncUi();
+    if (master && ctx) master.gain.setTargetAtTime((muted || document.hidden) ? 0 : 0.9, ctx.currentTime, 0.05);
+    if (muted) { stop(0.2); return; }
+    unlock().then(ok => {
+      if (!ok || muted) return;
+      if (intro && !intro.cancel && intro.startedAt) {
+        const cur = Math.max(0, (performance.now() - intro.startedAt) / 1000);
+        if (cur < BLOOM_T) play(cur);
+      } else if (!playedOnce && !interacted) {
+        playIntro();
+      } else {
+        chime();
+      }
+    });
+  }
+
+  return {
+    play, stop, unlock, tryAutoplay, toggle, chime, tick, tungTung, updateAmbient, setVisible,
+    get muted() { return muted; },
+    get playedOnce() { return playedOnce; },
+    get blocked() { return !muted && (!ctx || ctx.state !== 'running'); },
+  };
+})();
+
+document.addEventListener('visibilitychange', () => bloomAudio.setVisible(!document.hidden));
+
+function replayTitle() {
+  const el = document.getElementById('title');
+  el.classList.remove('gone', 'reveal');
+  void el.offsetWidth; // trigger reflow so CSS bloom animations replay cleanly
+  el.classList.add('reveal');
+}
+
+function playIntro() {
+  stopIntro(false);
+  document.getElementById('title').classList.remove('reveal', 'gone');
+  sinceBarEl.classList.remove('shown', 'gone');
+  Object.assign(view, fitView());
+  const me = { cancel: false, sprites: null, startedAt: null }; intro = me; window.__bloomDone = false;
+  syncControlStates();
+  job = null; clearTimeout(renderTimer);
+  const v = { ...view }, q = DPR > 1.5 ? 0.6 : 0.85, gen = buildSprites(v, q);
+  const build = () => {
+    if (me.cancel) return;
+    const t0 = performance.now(); let r;
+    while (performance.now() - t0 < 14) { r = gen.next(); if (r.done) break; }
+    if (!r.done) return requestAnimationFrame(build);
+    me.sprites = r.value;
+    // warm-up: touch every bitmap once so the GPU upload happens now, not during the first frames
+    const warm = document.createElement('canvas').getContext('2d', { willReadFrequently: false });
+    warm.canvas.width = warm.canvas.height = 2;
+    for (const sp of me.sprites) warm.drawImage(sp.c, 0, 0, 2, 2);
+    warm.getImageData(0, 0, 1, 1);
+    requestAnimationFrame(() => requestAnimationFrame(run));
+  };
+  const run = () => {
+    if (me.cancel) return;
+    document.getElementById('loading').classList.add('gone');
+    front.classList.add('ready');
+    const start = performance.now();
+    me.startedAt = start;
+    replayTitle();
+    bloomAudio.play(0);
+    const tick = now => {
+      if (me.cancel) return;
+      const t = (now - start) / 1000;
+      drawBloomFrame(fctx, me.sprites, Math.min(t, BLOOM_T), v, q, now, 'all');
+      if (t < BLOOM_T) return requestAnimationFrame(tick);
+      // bloom finished: capture neutral (un-swayed) layer stand-ins, then smoothly hand off to live wind sway
+      drawBloomFrame(gBackSnap.getContext('2d'), me.sprites, BLOOM_T, v, q, null, 'gback');
+      drawBloomFrame(snap.getContext('2d'), me.sprites, BLOOM_T, v, q, null, 'main');
+      drawBloomFrame(gFrontSnap.getContext('2d'), me.sprites, BLOOM_T, v, q, null, 'gfront');
+      snapView = v; intro = null; releaseSprites(me);
+      sinceBarEl.classList.add('shown');
+      syncOverlays();
+      syncControlStates();
+      present(now);
+      window.__bloomDone = true;
+      startRender(false);
+    };
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(build);
+}
+function releaseSprites(me) { if (me && me.sprites) { for (const s of me.sprites) { s.c.width = s.c.height = 0; } me.sprites = null; } }
+function stopIntro(render = true) {
+  if (!intro) return;
+  const me = intro; me.cancel = true; intro = null; releaseSprites(me);
+  if (render) { sinceBarEl.classList.add('shown'); syncOverlays(); }
+  syncControlStates();
+  bloomAudio.stop(0.28);
+  if (render && !snapView) { job = null; clearTimeout(renderTimer); startRender(true); }
+}
+
+// ───────────────────────── view control ─────────────────────────
+function fitView() {
+  const bw = BOUNDS.x1 - BOUNDS.x0, bh = BOUNDS.y1 - BOUNDS.y0, top = Math.min(158, H * 0.175), bottom = Math.min(86, H * 0.10);
+  const s = Math.min((W * 0.82) / bw, (H - top - bottom) / bh);
+  return { s, tx: W / 2 - (BOUNDS.x0 + bw / 2) * s, ty: top + (H - top - bottom) / 2 - (BOUNDS.y0 + bh / 2) * s };
+}
+const minS = () => fitView().s * 0.6, maxS = () => 90 / WF;
+function clampPan(v) {
+  v.s = clamp(v.s, minS(), maxS());
+  v.tx = clamp(v.tx, W * 0.25 - BOUNDS.x1 * v.s, W * 0.75 - BOUNDS.x0 * v.s);
+  v.ty = clamp(v.ty, H * 0.25 - BOUNDS.y1 * v.s, H * 0.75 - BOUNDS.y0 * v.s);
+  return v;
+}
+const titleEl = document.getElementById('title');
+const sinceBarEl = document.getElementById('sinceBar');
+function syncOverlays() {
+  const baseS = fitView().s || 1;
+  titleEl.classList.toggle('gone', view.s > baseS * 1.8);
+  sinceBarEl.classList.toggle('gone', view.s > baseS * 1.35);
+}
+function changed() { stopIntro(); clampPan(view); present(); scheduleRender(); syncOverlays(); syncControlStates(); }
+function zoomAt(x, y, k) {
+  const ns = clamp(view.s * k, minS(), maxS()); k = ns / view.s;
+  view.tx = x - (x - view.tx) * k; view.ty = y - (y - view.ty) * k; view.s = ns;
+}
+let anim = 0;
+function animateTo(target, ms = 320) {
+  stopIntro(); cancelAnimationFrame(anim); clampPan(target);
+  const from = { ...view }, t0 = performance.now();
+  // interpolate in log-scale with the zoom anchor kept stable
+  const tick = now => {
+    const p = clamp((now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    view.s = from.s * Math.pow(target.s / from.s, e);
+    view.tx = from.tx + (target.tx - from.tx) * e; view.ty = from.ty + (target.ty - from.ty) * e;
+    present(); syncOverlays();
+    if (p < 1) anim = requestAnimationFrame(tick); else changed();
+  };
+  anim = requestAnimationFrame(tick);
+}
+function zoomTarget(x, y, k) {
+  const ns = clamp(view.s * k, minS(), maxS()), kk = ns / view.s;
+  return { s: ns, tx: x - (x - view.tx) * kk, ty: y - (y - view.ty) * kk };
+}
+function userActed() { if (!interacted) interacted = true; }
+
+const gateEl = document.getElementById('gate');
+let waitingGate = false;
+function openFromGate() {
+  if (!waitingGate) return;
+  waitingGate = false;
+  bloomAudio.unlock();
+  gateEl.classList.add('gone');
+  playIntro();
+}
+gateEl.onclick = openFromGate;
+
+function bootExperience() {
+  bloomAudio.tryAutoplay().then(allowed => {
+    if (allowed) {
+      playIntro();
+    } else {
+      waitingGate = true;
+      document.getElementById('loading').classList.add('gone');
+      gateEl.classList.remove('gone');
+    }
+  });
+}
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const nw = window.innerWidth, nh = window.innerHeight;
+  if (W && interacted) { // keep the same world point in the centre
+    view.tx += (nw - W) / 2; view.ty += (nh - H) / 2;
+  }
+  W = nw; H = nh;
+  for (const c of [front, bufA, bufB, gbA, gbB, gfA, gfB]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
+  if (!interacted) Object.assign(view, fitView());
+  clampPan(view);
+  snapView = null; job = null; clearTimeout(renderTimer);
+  if (!booted) { booted = true; bootExperience(); }
+  else if (!waitingGate) { stopIntro(false); startRender(); }
+  syncControlStates();
+}
+let booted = false;
+let resizeT = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(resize, 120); });
+
+// wheel / trackpad
+front.addEventListener('wheel', e => {
+  e.preventDefault(); userActed(); cancelAnimationFrame(anim);
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);
+  zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0016)));
+  changed();
+}, { passive: false });
+
+// hit-test flower parts & spawn delicate touch ripple + "tung tung" chime
+const hitCtx = document.createElement('canvas').getContext('2d');
+let lastTouchSound = 0;
+function hitTestRose(clientX, clientY) {
+  const wx = (clientX - view.tx) / view.s, wy = (clientY - view.ty) / view.s;
+  for (let i = ITEMS.length - 1; i >= 0; i--) {
+    const it = ITEMS[i];
+    if (it.role === 'soil' || it.role === 'dew') continue;
+    const b = it.bbox;
+    if (wx < b.x0 || wx > b.x1 || wy < b.y0 || wy > b.y1) continue;
+    if (hitCtx.isPointInPath(it.path, wx, wy)) return { it, wx, wy };
+  }
+  return null;
+}
+function spawnRipple(x, y, isGreen) {
+  const el = document.createElement('span');
+  el.className = isGreen ? 'touch-ripple green' : 'touch-ripple';
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.addEventListener('animationend', () => el.remove());
+  document.body.appendChild(el);
+}
+
+const WHISPERS = [
+  'তুমি আমার প্রশান্তি ♥',
+  'মাশাআল্লাহ, তোমার হাসিটা সবচেয়ে সুন্দর',
+  'আমার দুনিয়া ও আখিরাতের সঙ্গিনী',
+  'জাযাকিল্লাহু খাইরান আমার পাশে থাকার জন্য',
+  'আলহামদুলিল্লাহ, তোমাকে পেয়ে জীবনটা সুন্দর',
+  'ভালোবাসি নিলিমা ♥',
+  'তুমি আমার প্রতিদিনের দোয়া',
+  'তোমার চোখেই আমার শান্তি',
+  'আল্লাহ আমাদের ভালোবাসায় বারাকাহ দিন',
+  'আমার সবচেয়ে প্রিয় মানুষটা তুমি',
+  'জান্নাতেও তোমাকেই চাই, ইনশাআল্লাহ ♥',
+];
+let whisperIdx = 0, lastWhisperAt = 0;
+function spawnWhisper(x, y) {
+  const now = performance.now();
+  if (now - lastWhisperAt < 260) return;
+  lastWhisperAt = now;
+  const active = document.querySelectorAll('.whisper');
+  if (active.length >= 3) active[0].remove();
+  const el = document.createElement('span');
+  el.className = 'whisper';
+  el.textContent = WHISPERS[whisperIdx++ % WHISPERS.length];
+  const pad = Math.min(W * 0.44, 155);
+  el.style.left = clamp(x, pad, Math.max(pad, W - pad)) + 'px';
+  el.style.top = clamp(y - 16, 92, Math.max(92, H - 70)) + 'px';
+  el.addEventListener('animationend', () => el.remove());
+  document.body.appendChild(el);
+}
+
+// pointers: touch chime + whisper, drag, pinch, double-tap
+const ptrs = new Map(); let lastTap = 0, moved = 0;
+front.addEventListener('pointerdown', e => {
+  front.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  cancelAnimationFrame(anim); moved = 0; front.classList.add('dragging');
+  if (ptrs.size === 1 && !waitingGate && !letterOpen) {
+    const now = performance.now();
+    const hit = hitTestRose(e.clientX, e.clientY);
+    if (hit && now - lastTouchSound > 90) {
+      lastTouchSound = now;
+      const isGreen = hit.it.role === 'leaf' || hit.it.role === 'sepal' || hit.it.role === 'grass' || hit.it.role === 'stem';
+      bloomAudio.tungTung(hit.it.role, e.clientX);
+      spawnRipple(e.clientX, e.clientY, isGreen);
+      spawnWhisper(e.clientX, e.clientY);
+      nudgeRose(hit.wx < 0 ? 1 : -1);
+    }
+  }
+});
+front.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = [...ptrs.values()].map(p => ({ ...p }));
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const cur = [...ptrs.values()];
+  if (cur.length === 1) {
+    const dx = cur[0].x - prev[0].x, dy = cur[0].y - prev[0].y;
+    moved += Math.abs(dx) + Math.abs(dy); view.tx += dx; view.ty += dy;
+  } else {
+    const d0 = Math.hypot(prev[0].x - prev[1].x, prev[0].y - prev[1].y), d1 = Math.hypot(cur[0].x - cur[1].x, cur[0].y - cur[1].y);
+    const m0 = { x: (prev[0].x + prev[1].x) / 2, y: (prev[0].y + prev[1].y) / 2 }, m1 = { x: (cur[0].x + cur[1].x) / 2, y: (cur[0].y + cur[1].y) / 2 };
+    view.tx += m1.x - m0.x; view.ty += m1.y - m0.y;
+    if (d0 > 0) zoomAt(m1.x, m1.y, d1 / d0);
+    moved += 99;
+  }
+  if (moved > 4) userActed();
+  changed();
+});
+const endPtr = e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId); if (!ptrs.size) front.classList.remove('dragging');
+  if (e.type === 'pointerup' && moved < 8 && !ptrs.size) {
+    const now = performance.now();
+    if (now - lastTap < 320) { userActed(); animateTo(zoomTarget(e.clientX, e.clientY, 2.6)); lastTap = 0; }
+    else lastTap = now;
+  }
+};
+front.addEventListener('pointerup', endPtr); front.addEventListener('pointercancel', endPtr);
+
+function toggleWind() {
+  windOn = !windOn;
+  bloomAudio.tick(windOn ? 659.25 : 493.88);
+  if (!windOn && !intro && snapView) present();
+}
+
+const letterBtn = document.getElementById('letter');
+const letterModal = document.getElementById('letterModal');
+const letterClose = document.getElementById('letterClose');
+let letterOpen = false;
+function openLetter() {
+  if (letterOpen) return;
+  letterOpen = true;
+  updateMarriageTimer();
+  letterBtn.classList.add('opened', 'active');
+  letterModal.classList.add('open');
+  letterModal.setAttribute('aria-hidden', 'false');
+  bloomAudio.unlock().then(() => bloomAudio.chime());
+  setTimeout(() => letterClose.focus(), 60);
+}
+function closeLetter() {
+  if (!letterOpen) return;
+  letterOpen = false;
+  letterBtn.classList.remove('active');
+  letterModal.classList.remove('open');
+  letterModal.setAttribute('aria-hidden', 'true');
+  bloomAudio.tick(523.25);
+  letterBtn.focus();
+}
+letterBtn.onclick = () => letterOpen ? closeLetter() : openLetter();
+letterClose.onclick = closeLetter;
+letterModal.onclick = e => { if (e.target === letterModal) closeLetter(); };
+
+zinBtn.onclick = () => { userActed(); bloomAudio.tick(739.99); animateTo(zoomTarget(W / 2, H / 2, 2)); };
+zoutBtn.onclick = () => { userActed(); bloomAudio.tick(587.33); animateTo(zoomTarget(W / 2, H / 2, 0.5)); };
+bloomBtn.onclick = () => { if (!bloomAudio.muted) bloomAudio.unlock(); playIntro(); };
+zresetBtn.onclick = () => { bloomAudio.tick(659.25); animateTo(fitView(), 450); };
+soundBtn.onclick = () => bloomAudio.toggle();
+
+// Ensure sound is ON by default: if browser autoplay blocks initial AudioContext,
+// automatically unlock & start sound on the very first tap, click, or keypress anywhere.
+const autoUnlockAudio = e => {
+  if (waitingGate || !bloomAudio.blocked) return;
+  if (e && e.target && (soundBtn.contains(e.target) || bloomBtn.contains(e.target) || letterBtn.contains(e.target))) return;
+  bloomAudio.unlock().then(ok => {
+    if (!ok || bloomAudio.muted) return;
+    if (intro && !intro.cancel && intro.startedAt) {
+      const cur = Math.max(0, (performance.now() - intro.startedAt) / 1000);
+      if (cur < BLOOM_T) bloomAudio.play(cur);
+    } else if (!bloomAudio.playedOnce) {
+      bloomAudio.chime();
+    }
+  });
+};
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, autoUnlockAudio, { capture: true, passive: true }));
+
+window.addEventListener('keydown', e => {
+  const k = e.key, step = 80;
+  if (waitingGate) {
+    if (k === 'Enter' || k === ' ') { openFromGate(); e.preventDefault(); }
+    return;
+  }
+  if (letterOpen) {
+    if (k === 'Escape' || k === 'l' || k === 'L') { closeLetter(); e.preventDefault(); }
+    return;
+  }
+  if (k === '+' || k === '=') { userActed(); bloomAudio.tick(739.99); animateTo(zoomTarget(W / 2, H / 2, 1.6)); }
+  else if (k === '-' || k === '_') { bloomAudio.tick(587.33); animateTo(zoomTarget(W / 2, H / 2, 1 / 1.6)); }
+  else if (k === '0') { bloomAudio.tick(659.25); animateTo(fitView(), 450); }
+  else if (k === 'r' || k === 'R') { if (!bloomAudio.muted) bloomAudio.unlock(); playIntro(); }
+  else if (k === 'w' || k === 'W') { toggleWind(); }
+  else if (k === 'm' || k === 'M') { bloomAudio.toggle(); }
+  else if (k === 'l' || k === 'L') { openLetter(); }
+  else if (k.startsWith('Arrow')) {
+    userActed();
+    view.tx += k === 'ArrowLeft' ? step : k === 'ArrowRight' ? -step : 0;
+    view.ty += k === 'ArrowUp' ? step : k === 'ArrowDown' ? -step : 0; changed();
+  } else return;
+  e.preventDefault();
+});
+// stop browser page-zoom gestures (Safari) so the rose zooms instead
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+
+// test hook
+window.__rose = { setView(s, tx, ty) { interacted = true; Object.assign(view, { s, tx, ty }); clampPan(view); present(); scheduleRender(0); },
+  zoomTo(wx, wy, fontPx) { const s = fontPx / WF; this.setView(s, W / 2 - wx * s, H / 2 - wy * s); }, view, fitView };
+
+// ───────────────────────── Bangla marriage live counter (Since 25 Nov 2020) ─────────────────────────
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+const toBn = (n, pad = 0) => String(Math.max(0, Math.floor(n))).padStart(pad, '0').replace(/\d/g, d => BN_DIGITS[d]);
+const tHeroEl = document.getElementById('tHero');
+const tHmsEl = document.getElementById('tHms');
+const tNextEl = document.getElementById('tNext');
+
+function updateMarriageTimer() {
+  const now = new Date();
+  let y = now.getFullYear() - 2020;
+  let mo = now.getMonth() - 10; // 10 = November (0-indexed)
+  let d = now.getDate() - 25;
+  if (d < 0) {
+    mo -= 1;
+    d += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  }
+  if (mo < 0) { y -= 1; mo += 12; }
+  y = Math.max(0, y);
+
+  const isAnniv = now.getMonth() === 10 && now.getDate() === 25;
+  const bnParts = [`${toBn(y)} বছর`];
+  if (mo > 0) bnParts.push(`${toBn(mo)} মাস`);
+  if (d > 0) bnParts.push(`${toBn(d)} দিন`);
+  tHeroEl.textContent = bnParts.join(' · ');
+  tHmsEl.textContent = `${toBn(now.getHours(), 2)} : ${toBn(now.getMinutes(), 2)} : ${toBn(now.getSeconds(), 2)}`;
+
+  if (isAnniv) {
+    tNextEl.textContent = `শুভ ${toBn(y)}তম বিবাহবার্ষিকী ♥`;
+    sinceBarEl.textContent = `Happy ${y}th Anniversary ♥`;
+  } else {
+    let next = new Date(now.getFullYear(), 10, 25, 0, 0, 0);
+    if (next <= now) next = new Date(now.getFullYear() + 1, 10, 25, 0, 0, 0);
+    const rd = Math.ceil((next - now) / 86400000);
+    tNextEl.textContent = `পরবর্তী বিবাহবার্ষিকী · আর ${toBn(rd)} দিন ♥`;
+    const parts = [`${y}y`];
+    if (mo > 0) parts.push(`${mo}m`);
+    if (d > 0) parts.push(`${d}d`);
+    sinceBarEl.textContent = `Together · ${parts.join(' ')} ♥`;
+  }
+}
+updateMarriageTimer();
+setInterval(() => { if (!document.hidden) updateMarriageTimer(); }, 1000);
+
+resize();
+</script>
+</body>
+</html>
