@@ -71,9 +71,30 @@
     15%  { opacity: 1; }
     100% { opacity: 1; clip-path: inset(-35% -22% -35% -15%); transform: translateY(0); }
   }
+  /* Same ease-in-out sweep as before, but sampled in steps (~24 fps): a text-clipped gradient has to be
+     repainted on every change, so this cuts the repaints from 60-120/s to ~24/s with no visible difference. */
   @keyframes shimmerFlow {
-    0%, 100% { background-position: 0% 50%; }
-    50%      { background-position: 100% 50%; }
+    0%   { background-position: 0% 50%;      animation-timing-function: steps(7); }
+    5%   { background-position: 1.97% 50%;   animation-timing-function: steps(7); }
+    10%  { background-position: 8.17% 50%;   animation-timing-function: steps(7); }
+    15%  { background-position: 18.74% 50%;  animation-timing-function: steps(7); }
+    20%  { background-position: 33.19% 50%;  animation-timing-function: steps(7); }
+    25%  { background-position: 50% 50%;     animation-timing-function: steps(7); }
+    30%  { background-position: 66.81% 50%;  animation-timing-function: steps(7); }
+    35%  { background-position: 81.26% 50%;  animation-timing-function: steps(7); }
+    40%  { background-position: 91.83% 50%;  animation-timing-function: steps(7); }
+    45%  { background-position: 98.03% 50%;  animation-timing-function: steps(7); }
+    50%  { background-position: 100% 50%;    animation-timing-function: steps(7); }
+    55%  { background-position: 98.03% 50%;  animation-timing-function: steps(7); }
+    60%  { background-position: 91.83% 50%;  animation-timing-function: steps(7); }
+    65%  { background-position: 81.26% 50%;  animation-timing-function: steps(7); }
+    70%  { background-position: 66.81% 50%;  animation-timing-function: steps(7); }
+    75%  { background-position: 50% 50%;     animation-timing-function: steps(7); }
+    80%  { background-position: 33.19% 50%;  animation-timing-function: steps(7); }
+    85%  { background-position: 18.74% 50%;  animation-timing-function: steps(7); }
+    90%  { background-position: 8.17% 50%;   animation-timing-function: steps(7); }
+    95%  { background-position: 1.97% 50%;   animation-timing-function: steps(7); }
+    100% { background-position: 0% 50%; }
   }
   @keyframes drawFlourish {
     0%   { opacity: .15; stroke-dashoffset: 120; }
@@ -435,20 +456,34 @@ function petalTint(k) {
   ];
 }
 // Controlled velvet glow: preserves deep 3D shadow crevices between overlapping petals.
-function addGlow(c, strength = 0.42) {
+// The 5 half-size pyramid levels live in reused scratch canvases (allocating 5 fresh canvases per call was
+// one of the biggest costs of building the bloom sprites); each level only uses its top-left w×h region.
+const GLOW_POOL = [];
+function* glowSteps(c, strength = 0.42) {
   const W0 = c.width, H0 = c.height; if (W0 < 8 || H0 < 8) return;
-  const levels = []; let src = c;
+  const dims = []; let src = c, sw = W0, sh = H0;
   for (let i = 0; i < 5; i++) {
-    const d = document.createElement('canvas'); d.width = Math.max(1, Math.ceil(src.width / 2)); d.height = Math.max(1, Math.ceil(src.height / 2));
-    const x = d.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, d.width, d.height);
-    levels.push(d); src = d;
+    const w = Math.max(1, Math.ceil(sw / 2)), h = Math.max(1, Math.ceil(sh / 2));
+    if (!GLOW_POOL[i]) GLOW_POOL[i] = document.createElement('canvas');
+    const d = GLOW_POOL[i];
+    if (d.width < w + 2 || d.height < h + 2) { d.width = Math.max(d.width, w + 2); d.height = Math.max(d.height, h + 2); }
+    const x = d.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.clearRect(0, 0, w + 2, h + 2);
+    x.drawImage(src, 0, 0, sw, sh, 0, 0, w, h);
+    // 2px edge band so filtering at the region's right/bottom edge clamps like a canvas edge would
+    x.drawImage(src, Math.max(0, sw - 2), 0, Math.min(2, sw), sh, w, 0, 2, h);
+    x.drawImage(src, 0, Math.max(0, sh - 2), sw, Math.min(2, sh), 0, h, w + 2, 2);
+    dims.push([w, h]); src = d; sw = w; sh = h;
+    yield;
   }
   const ctx = c.getContext('2d'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  for (const [i, a] of [[0, 0.14], [1, 0.19], [2, 0.24], [3, 0.28], [4, 0.30]]) { ctx.globalAlpha = a * strength; ctx.drawImage(levels[i], 0, 0, W0, H0); }
+  for (const [i, a] of [[0, 0.14], [1, 0.19], [2, 0.24], [3, 0.28], [4, 0.30]]) {
+    ctx.globalAlpha = a * strength; ctx.drawImage(GLOW_POOL[i], 0, 0, dims[i][0], dims[i][1], 0, 0, W0, H0);
+  }
   ctx.restore();
-  for (const d of levels) d.width = d.height = 0;
 }
+function addGlow(c, strength) { const g = glowSteps(c, strength); while (!g.next().done) { /* run every step at once */ } }
 
 // ───────────────────────── geometry ─────────────────────────
 const ITEMS = [];
@@ -1132,9 +1167,10 @@ function* renderJob(ctx, gbCtx, gfCtx, v) {
     drawItem(tctx, it, S, TX, TY, vp, fs);
     yield;
   }
-  addGlow(ctx.canvas);
-  addGlow(gbCtx.canvas, 0.22);
-  addGlow(gfCtx.canvas, 0.22);
+  // glow passes are split into small steps so the time-sliced render never blocks a frame for long
+  yield* glowSteps(ctx.canvas);
+  yield* glowSteps(gbCtx.canvas, 0.22);
+  yield* glowSteps(gfCtx.canvas, 0.22);
 }
 
 const WIND_PIVOT = [STEM.pts[STEM.pts.length - 1].x, STEM.pts[STEM.pts.length - 1].y];
@@ -1190,11 +1226,13 @@ function drawNightBack(ctx, sec, fade) {
   if (fade <= 0.01) return;
   const cw = ctx.canvas.width, ch = ctx.canvas.height;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  // Subtle midnight-velvet sky tint at the top
-  const sky = ctx.createLinearGradient(0, 0, 0, ch * 0.72);
-  sky.addColorStop(0, `rgba(26, 5, 16, ${(0.55 * fade).toFixed(3)})`);
-  sky.addColorStop(1, 'rgba(5, 1, 2, 0)');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, ch * 0.72);
+  // Subtle midnight-velvet sky tint at the top (gradient built once per canvas height; fade via globalAlpha)
+  if (!skyGrad || skyGradH !== ch) {
+    skyGrad = ctx.createLinearGradient(0, 0, 0, ch * 0.72); skyGradH = ch;
+    skyGrad.addColorStop(0, 'rgba(26, 5, 16, 0.55)');
+    skyGrad.addColorStop(1, 'rgba(5, 1, 2, 0)');
+  }
+  ctx.globalAlpha = fade; ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, cw, ch * 0.72);
   // Twinkling stars
   ctx.fillStyle = '#ffeef4';
   for (const st of STARS) {
@@ -1211,9 +1249,21 @@ function drawNightBack(ctx, sec, fade) {
   drawFireflies(ctx, sec, fade, false);
   ctx.restore();
 }
+// one pre-rendered firefly glow, stamped with globalAlpha (instead of a new radial gradient per firefly per frame)
+let skyGrad = null, skyGradH = 0, fireflySprite = null;
+function getFireflySprite() {
+  if (fireflySprite) return fireflySprite;
+  const s = 64, c = document.createElement('canvas'); c.width = c.height = s;
+  const x = c.getContext('2d'), g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  g.addColorStop(0, 'rgba(255, 240, 190, 0.88)');
+  g.addColorStop(0.32, 'rgba(255, 195, 115, 0.34)');
+  g.addColorStop(1, 'rgba(255, 160, 80, 0)');
+  x.fillStyle = g; x.fillRect(0, 0, s, s);
+  fireflySprite = c; return c;
+}
 function drawFireflies(ctx, sec, fade, isFront) {
   if (fade <= 0.01) return;
-  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height, sprite = getFireflySprite(), baseAlpha = ctx.globalAlpha;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const f of FIREFLIES) {
     if (f.front !== isFront) continue;
@@ -1221,11 +1271,8 @@ function drawFireflies(ctx, sec, fade, isFront) {
     const y = (f.cy + Math.cos(sec * f.sy + f.ph * 1.3) * f.ry) * ch;
     const glow = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(sec * f.gs + f.gp), 2);
     const rad = f.r * DPR * 5.2;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
-    g.addColorStop(0, `rgba(255, 240, 190, ${(0.88 * glow * fade).toFixed(3)})`);
-    g.addColorStop(0.32, `rgba(255, 195, 115, ${(0.34 * glow * fade).toFixed(3)})`);
-    g.addColorStop(1, 'rgba(255, 160, 80, 0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fill();
+    ctx.globalAlpha = baseAlpha * glow * fade;
+    ctx.drawImage(sprite, x - rad, y - rad, rad * 2, rad * 2);
   }
   ctx.restore();
 }
@@ -1331,12 +1378,16 @@ function windLoop(now) {
     touchVel += acc * dt;
     touchPos += touchVel * dt;
   } else { touchPos = 0; touchVel = 0; }
+  stepZoomAnim(now);
   if (!document.hidden) {
+    // the only place the live view is drawn: input handlers just update `view`, so it is drawn once per frame
     if (!intro && snapView) present(now);
-    if (typeof bloomAudio !== 'undefined') bloomAudio.updateAmbient(now * 0.001, windMix);
+    // ambient sound follows the breeze; its audio params glide (0.18-0.35 s), so ~10 updates/s are plenty
+    if (now - lastAmbientAt >= 100 && typeof bloomAudio !== 'undefined') { lastAmbientAt = now; bloomAudio.updateAmbient(now * 0.001, windMix); }
   }
   requestAnimationFrame(windLoop);
 }
+let lastAmbientAt = 0;
 requestAnimationFrame(windLoop);
 
 let job = null, renderTimer = 0, firstDone = false;
@@ -1347,7 +1398,7 @@ function startRender(progressive = true) {
   const step = () => {
     if (job !== me) return;
     const t0 = performance.now();
-    while (performance.now() - t0 < 12) {
+    while (performance.now() - t0 < 8) { // small slices leave room for the live frame (present) on phones
       if (gen.next().done) {
         [snap, work] = [work, snap];
         [gBackSnap, gBackWork] = [gBackWork, gBackSnap];
@@ -1886,6 +1937,7 @@ function playIntro() {
     if (!r.done) return requestAnimationFrame(build);
     me.sprites = r.value;
     // warm-up: touch every bitmap once so the GPU upload happens now, not during the first frames
+    // (measured: without this read-back the same GPU work lands inside the bloom as a ~1 s freeze)
     const warm = document.createElement('canvas').getContext('2d', { willReadFrequently: false });
     warm.canvas.width = warm.canvas.height = 2;
     for (const sp of me.sprites) warm.drawImage(sp.c, 0, 0, 2, 2);
@@ -1915,7 +1967,8 @@ function playIntro() {
       syncControlStates();
       present(now);
       window.__bloomDone = true;
-      startRender(false);
+      // sharpen to full quality a moment later, so the heavy render doesn't stutter the end of the bloom
+      scheduleRender(1000);
     };
     requestAnimationFrame(tick);
   };
@@ -1951,24 +2004,27 @@ function syncOverlays() {
   titleEl.classList.toggle('gone', view.s > baseS * 1.8);
   sinceBarEl.classList.toggle('gone', view.s > baseS * 1.35);
 }
-function changed() { stopIntro(); clampPan(view); present(); scheduleRender(); syncOverlays(); syncControlStates(); }
+// no present() here: windLoop draws the new view once in the coming frame (drawing from every pointermove
+// as well meant 2-3 full redraws per frame and the GPU stalling the main thread)
+function changed() { stopIntro(); clampPan(view); scheduleRender(); syncOverlays(); syncControlStates(); }
 function zoomAt(x, y, k) {
   const ns = clamp(view.s * k, minS(), maxS()); k = ns / view.s;
   view.tx = x - (x - view.tx) * k; view.ty = y - (y - view.ty) * k; view.s = ns;
 }
-let anim = 0;
+// smooth zoom: stepped from windLoop right before it draws, so each frame is drawn exactly once
+let zoomAnim = null;
 function animateTo(target, ms = 320) {
-  stopIntro(); cancelAnimationFrame(anim); clampPan(target);
-  const from = { ...view }, t0 = performance.now();
+  stopIntro(); clampPan(target);
+  zoomAnim = { from: { ...view }, target, t0: performance.now(), ms };
+}
+function stepZoomAnim(now) {
+  const a = zoomAnim; if (!a) return;
   // interpolate in log-scale with the zoom anchor kept stable
-  const tick = now => {
-    const p = clamp((now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
-    view.s = from.s * Math.pow(target.s / from.s, e);
-    view.tx = from.tx + (target.tx - from.tx) * e; view.ty = from.ty + (target.ty - from.ty) * e;
-    present(); syncOverlays();
-    if (p < 1) anim = requestAnimationFrame(tick); else changed();
-  };
-  anim = requestAnimationFrame(tick);
+  const p = clamp((now - a.t0) / a.ms), e = 1 - Math.pow(1 - p, 3);
+  view.s = a.from.s * Math.pow(a.target.s / a.from.s, e);
+  view.tx = a.from.tx + (a.target.tx - a.from.tx) * e; view.ty = a.from.ty + (a.target.ty - a.from.ty) * e;
+  syncOverlays();
+  if (p >= 1) { zoomAnim = null; changed(); }
 }
 function zoomTarget(x, y, k) {
   const ns = clamp(view.s * k, minS(), maxS()), kk = ns / view.s;
@@ -2020,7 +2076,7 @@ window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTi
 
 // wheel / trackpad
 front.addEventListener('wheel', e => {
-  e.preventDefault(); userActed(); cancelAnimationFrame(anim);
+  e.preventDefault(); userActed(); zoomAnim = null;
   const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1);
   zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0016)));
   changed();
@@ -2082,7 +2138,7 @@ function spawnWhisper(x, y) {
 const ptrs = new Map(); let lastTap = 0, moved = 0;
 front.addEventListener('pointerdown', e => {
   front.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  cancelAnimationFrame(anim); moved = 0; front.classList.add('dragging');
+  zoomAnim = null; moved = 0; front.classList.add('dragging');
   if (ptrs.size === 1 && !waitingGate && !letterOpen) {
     const now = performance.now();
     const hit = hitTestRose(e.clientX, e.clientY);
